@@ -319,3 +319,6 @@ select { color-scheme: inherit; }
 .pestanas-arriba button:hover { background: var(--hover); color: var(--tinta); }
 .pestanas-arriba button.activa { background: var(--acento-claro); color: var(--acento); font-weight: 600; }
 .pestanas-arriba .globo { min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--vencido); color: #fff; font-size: 11px; line-height: 17px; font-weight: 700; text-align: center; }
+.titulo-modulo { font-size: 18px; font-weight: 650; }
+.aviso-prueba { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--pronto-claro); color: var(--pronto-texto); border-bottom: 1px solid var(--linea); font-size: 14px; font-weight: 600; }
+.modulo-pronto { padding: 40px 24px; max-width: 560px; margin: 24px auto 0; }

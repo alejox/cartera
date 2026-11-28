@@ -2,7 +2,8 @@
 import { computed, onMounted, onUnmounted, ref, nextTick } from 'vue'
 import { e, avisar, abrirPanel } from './estado'
 import { panel, cerrarPanel } from './panel'
-import { MENUS, TODOS } from './comandos'
+import { MODULOS, TODOS } from './comandos'
+import { pedirPagina } from './pagina'
 import { t, idioma, IDIOMAS, cambiarIdioma } from '../shared/i18n'
 import { pedir } from '../shared/licencia'
 import { SOPORTE } from '../shared/config'
@@ -26,41 +27,68 @@ const tituloBloqueo = computed(
       otro_numero: t('lic.bloqueo.otroNumero'),
     })[e.licencia.estado] || t('lic.bloqueo.titulo')
 )
+const moduloActivo = ref('')
 const libres = ['licencia', 'ajustes', 'respaldo', 'exportar']
 
-// ---------- Filtros de la lista de chats ----------
-const filtro = ref('')
+// ---------- Pestañas: filtran la lista real de chats de WhatsApp ----------
+const modo = ref('pestanas') // pestanas | etiquetas | ninguno
+const selector = ref(false)
+const activa = ref('all')
+const datosChats = ref(null)
 const DIA = 86400000
-const filtros = computed(() => {
-  const cs = (e.indice && e.indice.clientes) || []
+const telefonosDe = (fn) => ((e.indice && e.indice.clientes) || []).filter(fn).map((c) => c.telefono).filter(Boolean)
+const pestanas = computed(() => {
+  const c = (datosChats.value && datosChats.value.conteos) || {}
   const aviso = (e.indice && e.indice.diasAviso) || 3
   const limite = new Date(Date.now() + aviso * DIA).toISOString().slice(0, 10)
-  const conteo = {}
-  for (const c of cs) for (const et of c.etiquetas || []) conteo[et] = (conteo[et] || 0) + 1
+  const vencen = telefonosDe((x) => x.vence && x.vence <= limite)
+  const deben = telefonosDe((x) => x.saldo > 0)
+  const dist = telefonosDe((x) => x.tipo === 'distribuidor')
   return [
-    { v: '', t: idioma.value === 'en' ? 'All' : 'Todos', n: cs.length },
-    { v: ':vencen', t: idioma.value === 'en' ? 'Due' : 'Vencen', n: cs.filter((c) => c.vence && c.vence <= limite).length },
-    { v: ':deben', t: idioma.value === 'en' ? 'Owe' : 'Deben', n: cs.filter((c) => c.saldo > 0).length },
-    { v: ':distribuidores', t: idioma.value === 'en' ? 'Resellers' : 'Distribuidores', n: cs.filter((c) => c.tipo === 'distribuidor').length },
-    ...Object.entries(conteo)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([v, n]) => ({ v, t: v, n })),
+    { id: 'all', n: c.all, f: { tipo: 'all' } },
+    { id: 'unread', n: c.unread, f: { tipo: 'unread' } },
+    { id: 'non_contact', n: c.non_contact, f: { tipo: 'non_contact' } },
+    { id: 'personal', n: c.personal, f: { tipo: 'personal' } },
+    { id: 'group', n: c.group, f: { tipo: 'group' } },
+    { id: 'favorites', f: { tipo: 'favorites' } },
+    { id: 'vencen', n: vencen.length, f: { telefonos: vencen }, cartera: true },
+    { id: 'deben', n: deben.length, f: { telefonos: deben }, cartera: true },
+    { id: 'distribuidores', n: dist.length, f: { telefonos: dist }, cartera: true },
   ]
 })
-function filtrar(v) {
-  filtro.value = filtro.value === v ? '' : v
-  window.dispatchEvent(new CustomEvent('cartera:filtro', { detail: filtro.value }))
-  if (panel.abierto) cerrarPanel()
+const etiquetasWa = computed(() => (datosChats.value && datosChats.value.etiquetas) || [])
+async function recontar() {
+  const r = await pedirPagina('conteos')
+  if (!r.error) datosChats.value = r
 }
+async function elegirPestana(id, f) {
+  activa.value = id
+  if (panel.abierto) cerrarPanel()
+  const r = await pedirPagina('filtrar', f)
+  if (r.error) avisar(r.error === 'wpp-no-listo' ? t('lic.esperando') : r.error)
+}
+function cambiarModo(m) {
+  modo.value = m
+  selector.value = false
+  elegirPestana('all', { tipo: 'all' })
+}
+// Mientras WhatsApp carga se intenta cada 3 s; luego, cada 30 s.
+onMounted(() => {
+  const ciclo = async () => {
+    await recontar()
+    setTimeout(ciclo, datosChats.value ? 30000 : 3000)
+  }
+  ciclo()
+})
 
 // ---------- Ejecutar un comando ----------
 function ejecutar(c) {
+  moduloActivo.value = c.id
   e.menu = ''
   e.paleta = false
   if (!e.licencia.permitido && !libres.includes(c.id)) return (e.ventana = 'bloqueo')
-  if (c.fase) return avisar(t('cmd.' + c.id) + ': ' + t('fase', { n: c.fase }).toLowerCase())
-  if (c.panel) return abrirPanel({ tipo: 'ir', vista: c.panel })
+  if (c.fase) return abrirPanel({ tipo: 'ir', vista: 'modulo', modulo: c.id, fase: c.fase })
+  if (c.vista) return abrirPanel({ tipo: 'ir', vista: c.vista })
   if (c.accion) return abrirPanel({ tipo: c.accion })
   if (c.herramienta === 'desenfoque') return alternarDesenfoque()
   if (c.herramienta) e.ventana = c.herramienta
@@ -130,6 +158,7 @@ function fuera(ev) {
   if (!ev.composedPath().some((n) => n.classList && (n.classList.contains('menu') || n.classList.contains('desplegable')))) {
     e.menu = ''
     e.perfil = false
+    selector.value = false
   }
 }
 onMounted(() => {
@@ -200,11 +229,30 @@ const bannerPrueba = computed(() => e.licencia.estado === 'prueba' && e.licencia
 
 <template>
   <div class="barra" role="toolbar" aria-label="Cartera">
-    <button class="marca" :class="{ activa: panel.abierto }" :title="t('abrirPanel')" @click="panel.abierto ? cerrarPanel() : abrirPanel({ tipo: 'ir', vista: 'hoy' })">Cartera</button>
-    <div v-if="e.indice && (e.indice.clientes || []).length" class="filtros" role="toolbar" :aria-label="t('clientes')">
-      <button v-for="f in filtros" :key="f.v" class="filtro" :class="{ activo: filtro === f.v }" :aria-pressed="filtro === f.v" @click="filtrar(f.v)">
-        {{ f.t }}<span class="n">{{ f.n }}</span>
+    <button class="logo" :class="{ activa: panel.abierto }" :title="t('abrirPanel')" @click="panel.abierto ? cerrarPanel() : abrirPanel({ tipo: 'ir', vista: 'hoy' })">C</button>
+    <div class="menu">
+      <button class="selector" :aria-expanded="selector" :title="t('tabs.modo')" @click="selector = !selector; e.perfil = false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="modo === 'etiquetas' ? 'M3 12V4h8l10 10-8 8L3 12Zm5-4h.01' : modo === 'ninguno' ? 'M4 4l16 16M4 6h16M7 12h10M10 18h4' : 'M4 6h16M7 12h10M10 18h4'" /></svg>
+        <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
+      <div v-if="selector" class="desplegable" role="menu">
+        <button v-for="m in ['pestanas', 'etiquetas', 'ninguno']" :key="m" role="menuitemradio" :aria-checked="modo === m" class="opcion" @click="cambiarModo(m)">
+          <span>{{ t('tabs.modo.' + m) }}</span><small v-if="modo === m">✓</small>
+        </button>
+      </div>
+    </div>
+    <div v-if="modo !== 'ninguno'" class="filtros" role="tablist">
+      <template v-if="modo === 'pestanas'">
+        <button v-for="p in pestanas" :key="p.id" role="tab" :aria-selected="activa === p.id" class="filtro" :class="{ activo: activa === p.id, cartera: p.cartera }" @click="elegirPestana(p.id, p.f)">
+          {{ t('tabs.' + p.id) }}<span v-if="p.n != null" class="n">{{ p.n }}</span>
+        </button>
+      </template>
+      <template v-else>
+        <button role="tab" :aria-selected="activa === 'all'" class="filtro" :class="{ activo: activa === 'all' }" @click="elegirPestana('all', { tipo: 'all' })">{{ t('tabs.all') }}</button>
+        <button v-for="et in etiquetasWa" :key="et.id" role="tab" :aria-selected="activa === 'l' + et.id" class="filtro" :class="{ activo: activa === 'l' + et.id }" @click="elegirPestana('l' + et.id, { tipo: 'labels', ids: [et.id] })">
+          <i v-if="et.color" class="punto" :style="{ background: et.color }"></i>{{ et.nombre }}<span class="n">{{ et.n }}</span>
+        </button>
+      </template>
     </div>
     <span class="espacio"></span>
     <div v-if="bannerPrueba" class="banner">
@@ -214,23 +262,13 @@ const bannerPrueba = computed(() => e.licencia.estado === 'prueba' && e.licencia
     </div>
     <button class="pastilla" :class="pastilla.clase" @click="e.ventana = e.licencia.permitido ? 'licencia' : 'bloqueo'">{{ pastilla.texto }}</button>
 
-    <div v-for="m in MENUS" :key="m.id" class="menu">
-      <button class="boton-menu" :class="{ abierto: e.menu === m.id }" :aria-expanded="e.menu === m.id" :title="t('menu.' + m.id)" @click="e.menu = e.menu === m.id ? '' : m.id; e.perfil = false">
+    <div class="modulos" role="toolbar">
+      <button v-for="m in MODULOS" :key="m.id" class="icono" :class="{ activo: panel.abierto && moduloActivo === m.id }" :title="t('cmd.' + m.id) + (m.fase ? ' (' + t('proximamente').toLowerCase() + ')' : '')" :aria-label="t('cmd.' + m.id)" @click="ejecutar(m)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="m.icono" /></svg>
-        <span class="rotulo">{{ t('menu.' + m.id) }}</span>
       </button>
-      <div v-if="e.menu === m.id" class="desplegable" role="menu">
-        <button v-for="c in m.comandos" :key="c.id" role="menuitem" class="opcion" :class="{ futura: c.fase }" @click="ejecutar(c)">
-          <span>{{ t('cmd.' + c.id) }}</span>
-          <small v-if="c.fase">{{ t('proximamente') }}</small>
-          <small v-else-if="c.id === 'desenfoque' && e.desenfoque">✓</small>
-        </button>
-      </div>
     </div>
-
-    <button class="buscar" :title="t('buscarComando')" @click="abrirPaleta">
+    <button class="icono" :title="t('buscarComando') + ' (Ctrl K)'" :aria-label="t('buscarComando')" @click="abrirPaleta">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 3-4.3-4.3" /></svg>
-      <kbd>Ctrl K</kbd>
     </button>
 
     <div class="menu">
@@ -265,7 +303,7 @@ const bannerPrueba = computed(() => e.licencia.estado === 'prueba' && e.licencia
             <span>{{ r.c.nombre }}</span><small>{{ t('clientes') }}</small>
           </template>
           <template v-else>
-            <span>{{ t('cmd.' + r.c.id) }}</span><small>{{ r.c.fase ? t('proximamente') : r.c.menu ? t('menu.' + r.c.menu) : t('acciones') }}</small>
+            <span>{{ t('cmd.' + r.c.id) }}</span><small>{{ r.c.fase ? t('proximamente') : t('acciones') }}</small>
           </template>
         </button>
         <p v-if="!resultados.length" class="vacio">{{ t('sinResultados', { q }) }}</p>

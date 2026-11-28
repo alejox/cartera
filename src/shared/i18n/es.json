@@ -88,5 +88,20 @@
   "lic.bloqueo.sinConexionTexto": "Conéctate a internet con WhatsApp Web abierto para verificarla de nuevo. Cartera funciona hasta 72 horas sin conexión.",
   "lic.bloqueo.vencida": "Tu plan venció",
   "lic.bloqueo.limite": "Tu licencia ya está en todos sus dispositivos",
-  "lic.bloqueo.otroNumero": "Tu licencia es de otro número"
+  "lic.bloqueo.otroNumero": "Tu licencia es de otro número",
+  "tabs.modo": "Tipo de filtro",
+  "tabs.modo.pestanas": "Pestañas",
+  "tabs.modo.etiquetas": "Etiquetas",
+  "tabs.modo.ninguno": "Sin filtro",
+  "tabs.all": "Todos",
+  "tabs.unread": "No leídos",
+  "tabs.non_contact": "Sin guardar",
+  "tabs.personal": "1 a 1",
+  "tabs.group": "Grupos",
+  "tabs.favorites": "Favoritos",
+  "tabs.vencen": "Vencen",
+  "tabs.deben": "Deben",
+  "tabs.distribuidores": "Distribuidores",
+  "cmd.herramientas": "Herramientas",
+  "mod.volver": "Cerrar"
 }

@@ -39,6 +39,10 @@ export async function iniciarEstado() {
     if (area !== 'local') return
     if (c['cartera:wa']) e.cuenta = c['cartera:wa'].newValue || null
     if (c['cartera:indice']) e.indice = c['cartera:indice'].newValue || null
+    if (c['cartera:desenfoque']) {
+      e.desenfoque = !!c['cartera:desenfoque'].newValue
+      document.documentElement.classList.toggle('cartera-desenfoque', e.desenfoque)
+    }
   })
   // Revalidar cada hora por si el token venció estando abierta la pestaña.
   setInterval(async () => (e.licencia = await evaluar(await leer())), 3600000)

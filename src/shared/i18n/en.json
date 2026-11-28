@@ -88,5 +88,20 @@
   "lic.bloqueo.sinConexionTexto": "Connect to the internet with WhatsApp Web open to verify it again. Cartera works up to 72 hours offline.",
   "lic.bloqueo.vencida": "Your plan expired",
   "lic.bloqueo.limite": "Your license is on all its devices",
-  "lic.bloqueo.otroNumero": "Your license belongs to another number"
+  "lic.bloqueo.otroNumero": "Your license belongs to another number",
+  "tabs.modo": "Filter type",
+  "tabs.modo.pestanas": "Tabs",
+  "tabs.modo.etiquetas": "Labels",
+  "tabs.modo.ninguno": "No filter",
+  "tabs.all": "All",
+  "tabs.unread": "Unread",
+  "tabs.non_contact": "Unsaved",
+  "tabs.personal": "One to one",
+  "tabs.group": "Groups",
+  "tabs.favorites": "Favorites",
+  "tabs.vencen": "Due",
+  "tabs.deben": "Owe",
+  "tabs.distribuidores": "Resellers",
+  "cmd.herramientas": "Tools",
+  "mod.volver": "Close"
 }

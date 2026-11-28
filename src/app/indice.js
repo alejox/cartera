@@ -27,7 +27,7 @@ function armar() {
 function atender(a) {
   if (!a || Date.now() - (a.en || 0) > 60000) return
   chrome.storage.local.remove('cartera:accion')
-  if (a.tipo === 'ir') ir(a.vista)
+  if (a.tipo === 'ir') ir(a.vista, a.modulo ? { modulo: a.modulo, fase: a.fase } : {})
   else if (a.tipo === 'ficha') ir('cliente', { id: a.clienteId })
   else if (a.tipo === 'cliente') abrir('cliente', { nombre: a.nombre, telefono: a.telefono })
   else if (['venta', 'pago', 'nota'].includes(a.tipo)) abrir(a.tipo, a.clienteId ? { clienteId: a.clienteId } : {})

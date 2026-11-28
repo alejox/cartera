@@ -303,7 +303,55 @@ export function iniciarLector() {
     window.postMessage({ __cartera: 'cuenta', cuenta: c }, location.origin)
   }, 3000)
 
-  const comandos = { ping: () => ({ ok: true, wpp: !!wpp() }), chatActivo, contactos, abrirChat, cuenta }
+  // ---------- Pestañas: conteos y filtro nativo de la lista de chats ----------
+  async function conteos() {
+    const W = wpp()
+    if (!W) return { error: 'wpp-no-listo' }
+    const chats = await W.chat.list().catch(() => [])
+    const c = { all: 0, unread: 0, non_contact: 0, personal: 0, group: 0, business: 0 }
+    for (const chat of chats) {
+      const id = serie(chat.id)
+      if (id.endsWith('@broadcast') || id.endsWith('@newsletter')) continue
+      c.all++
+      if ((chat.unreadCount || 0) > 0) c.unread++
+      if (intento(() => chat.isGroup) || id.endsWith('@g.us')) c.group++
+      else if (esPersona(id)) {
+        c.personal++
+        const contacto = intento(() => chat.contact)
+        if (!intento(() => contacto.isMyContact)) c.non_contact++
+        if (intento(() => contacto.isBusiness)) c.business++
+      }
+    }
+    const etiquetas = (await W.labels.getAllLabels().catch(() => [])).map((e) => ({ id: String(e.id), nombre: e.name, n: e.count || 0, color: e.hexColor || null }))
+    return { conteos: c, etiquetas }
+  }
+
+  // Números de teléfono -> ids de chat, para las pestañas de Cartera (Vencen, Deben…).
+  async function idsPorTelefono(telefonos) {
+    const W = wpp()
+    const buscados = new Set((telefonos || []).map(String))
+    const ids = []
+    for (const chat of await W.chat.list({ onlyUsers: true }).catch(() => [])) {
+      const tel = numeroDe(chat.id, intento(() => chat.contact))
+      if (tel && buscados.has(tel)) ids.push(serie(chat.id))
+    }
+    return ids
+  }
+
+  async function filtrar({ tipo = 'all', ids, telefonos } = {}) {
+    const W = wpp()
+    if (!W) return { error: 'wpp-no-listo' }
+    let lista = ids
+    if (telefonos) {
+      lista = await idsPorTelefono(telefonos)
+      if (!lista.length) lista = ['0@c.us'] // ninguno: lista vacía en vez de mostrar todos
+      tipo = 'custom'
+    }
+    await W.chat.setChatList(tipo, lista)
+    return { ok: true, n: lista ? lista.length : null }
+  }
+
+  const comandos = { ping: () => ({ ok: true, wpp: !!wpp() }), chatActivo, contactos, abrirChat, cuenta, conteos, filtrar }
 
   window.addEventListener('message', async (ev) => {
     if (ev.source !== window || !ev.data || ev.data.__cartera !== 'pedido') return

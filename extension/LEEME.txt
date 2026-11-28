@@ -1,4 +1,4 @@
-CARTERA 0.4.1
+CARTERA 0.5
 
 Instalar o actualizar en Chrome
 1. Descomprime este .zip encima de la carpeta de la versión anterior (reemplaza los archivos).
