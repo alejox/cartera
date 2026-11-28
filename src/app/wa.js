@@ -2,6 +2,11 @@
 import { s, avisar } from './store'
 
 const URL_WA = 'https://web.whatsapp.com/*'
+export const incrustado = typeof location !== 'undefined' && new URLSearchParams(location.search).has('incrustado')
+// Dentro de WhatsApp Web: pide a la página cerrar el panel (p. ej. para ver el chat).
+export function cerrarIncrustado() {
+  if (incrustado) window.parent.postMessage({ __carteraPanel: 'cerrar' }, 'https://web.whatsapp.com')
+}
 export const enExtension = typeof chrome !== 'undefined' && !!(chrome.runtime && chrome.runtime.id && chrome.tabs)
 
 async function pestanaWa() {
@@ -71,6 +76,7 @@ export async function abrirChat(tel, texto = '') {
       const r = await pedir('abrirChat', { telefono: tel, texto })
       if (r && r.ok) {
         if (!pestana.active) chrome.tabs.update(pestana.id, { active: true })
+        cerrarIncrustado()
         return true
       }
       chrome.tabs.update(pestana.id, {

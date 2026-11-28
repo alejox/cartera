@@ -5,7 +5,6 @@
   "version": "0.2.0",
   "description": "CRM para WhatsApp Web: clientes, ventas, vencimientos y cobros al lado de tus chats. Herramienta independiente, no afiliada a WhatsApp.",
   "permissions": [
-    "sidePanel",
     "storage",
     "unlimitedStorage",
     "alarms"
@@ -18,10 +17,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Abrir Cartera"
-  },
-  "side_panel": {
-    "default_path": "app/index.html"
+    "default_title": "Cartera"
   },
   "icons": {
     "16": "icons/16.png",
@@ -49,6 +45,16 @@
         "content.js"
       ],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "app/*"
+      ],
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ]
     }
   ]
 }

@@ -137,57 +137,15 @@
     }
   }
 
-  // ---------- Barra de filtros ----------
-  function pintarBarra() {
-    const lista = document.querySelector('#pane-side')
-    let barra = document.getElementById('cartera-barra')
-    if (!lista || !indice || indice.activo === false || !(indice.clientes || []).length) {
-      if (barra) barra.remove()
-      return
-    }
-    const etiquetas = [...new Set(indice.clientes.flatMap((c) => c.etiquetas || []))].sort().slice(0, 12)
-    const opciones = [
-      ['', 'Todos'],
-      [':vencen', 'Vencen'],
-      [':deben', 'Deben'],
-      [':distribuidores', 'Distribuidores'],
-      ...etiquetas.map((e) => [e, e]),
-    ]
-    const clave = JSON.stringify([opciones, filtro])
-    if (barra && barra.dataset.clave === clave && barra.nextElementSibling === lista) return
-    if (!barra) {
-      barra = document.createElement('div')
-      barra.id = 'cartera-barra'
-      barra.setAttribute('role', 'toolbar')
-      barra.setAttribute('aria-label', 'Filtros de Cartera')
-    }
-    barra.dataset.clave = clave
-    barra.replaceChildren(
-      ...opciones.map(([valor, texto]) => {
-        const b = document.createElement('button')
-        b.type = 'button'
-        b.textContent = texto
-        b.className = 'cartera-filtro' + (filtro === valor ? ' activo' : '')
-        b.setAttribute('aria-pressed', filtro === valor ? 'true' : 'false')
-        b.addEventListener('click', () => {
-          filtro = filtro === valor ? '' : valor
-          pintarBarra()
-          pintarLista()
-        })
-        return b
-      })
-    )
-    if (barra.nextElementSibling !== lista) lista.parentElement.insertBefore(barra, lista)
-  }
+  // El filtro lo elige la barra superior de Cartera.
+  window.addEventListener('cartera:filtro', (ev) => {
+    filtro = ev.detail || ''
+    programar()
+  })
 
   // ---------- Franja del chat abierto ----------
   function accion(tipo, datos) {
-    try {
-      chrome.runtime.sendMessage({ t: 'cartera:abrir-panel' }).catch(() => {})
-      chrome.storage.local.set({ 'cartera:accion': { tipo, ...datos, en: Date.now() } })
-    } catch (e) {
-      /* la extensión se actualizó: hay que recargar la página */
-    }
+    window.dispatchEvent(new CustomEvent('cartera:abrir', { detail: { tipo, ...datos } }))
   }
 
   function pintarFranja() {
@@ -260,7 +218,6 @@
   function pintar() {
     programado = false
     try {
-      pintarBarra()
       pintarLista()
       pintarFranja()
     } catch (e) {

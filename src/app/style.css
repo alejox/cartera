@@ -309,3 +309,13 @@ select { color-scheme: inherit; }
 .sincro.pendiente { background: var(--vencido); }
 .novedades { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .bloqueo h1 { font-size: 26px; }
+
+/* Dentro de WhatsApp Web: pestañas arriba, todo el ancho para el contenido */
+.app.incrustado { flex-direction: column; }
+.app.incrustado .marco { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app.incrustado .contenido { max-width: 980px; padding-bottom: 40px; }
+.pestanas-arriba { display: flex; gap: 2px; margin-left: 10px; overflow-x: auto; scrollbar-width: none; }
+.pestanas-arriba button { position: relative; border: 0; background: none; color: var(--tenue); padding: 7px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.pestanas-arriba button:hover { background: var(--hover); color: var(--tinta); }
+.pestanas-arriba button.activa { background: var(--acento-claro); color: var(--acento); font-weight: 600; }
+.pestanas-arriba .globo { min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--vencido); color: #fff; font-size: 11px; line-height: 17px; font-weight: 700; text-align: center; }

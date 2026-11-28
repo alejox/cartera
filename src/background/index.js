@@ -1,23 +1,29 @@
-// Service worker de Cartera: panel lateral, licencia, alarmas y novedades.
+// Service worker de Cartera: ícono, licencia, alarmas y novedades.
 import { validar, activar, dispositivos, planes, novedades } from './licencia'
 
-const activarPanel = () => chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {})
+// El ícono abre o cierra el panel dentro de WhatsApp Web (o abre WhatsApp Web).
+chrome.action.onClicked.addListener(async (pestana) => {
+  if (pestana && /^https:\/\/web\.whatsapp\.com\//.test(pestana.url || '')) {
+    chrome.tabs.sendMessage(pestana.id, { t: 'cartera:alternar-panel' }).catch(() => chrome.tabs.reload(pestana.id))
+  } else {
+    const [wa] = await chrome.tabs.query({ url: 'https://web.whatsapp.com/*' })
+    if (wa) chrome.tabs.update(wa.id, { active: true })
+    else chrome.tabs.create({ url: 'https://web.whatsapp.com/' })
+  }
+})
 
 function programar() {
   chrome.alarms.create('cartera-licencia', { periodInMinutes: 24 * 60, delayInMinutes: 1 })
 }
 
 chrome.runtime.onInstalled.addListener((info) => {
-  activarPanel()
   programar()
   if (info.reason === 'update') chrome.storage.local.set({ 'cartera:novedades': chrome.runtime.getManifest().version })
 })
 chrome.runtime.onStartup.addListener(() => {
-  activarPanel()
   programar()
   validar()
 })
-activarPanel()
 
 chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === 'cartera-licencia') validar()
@@ -25,11 +31,6 @@ chrome.alarms.onAlarm.addListener((a) => {
 
 chrome.runtime.onMessage.addListener((msg, remitente, responder) => {
   if (!msg || !msg.t) return
-  // Los botones dentro de WhatsApp Web abren el panel lateral.
-  if (msg.t === 'cartera:abrir-panel' && remitente.tab) {
-    chrome.sidePanel.open({ tabId: remitente.tab.id }).catch(() => {})
-    return
-  }
   // La página reporta la cuenta de WhatsApp conectada.
   if (msg.t === 'wa:cuenta' && msg.cuenta && msg.cuenta.numero) {
     chrome.storage.local.get('cartera:wa').then(async (r) => {

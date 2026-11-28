@@ -38,7 +38,15 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   display: flex; align-items: center; gap: 4px; padding: 0 10px;
   background: var(--superficie); border-bottom: 1px solid var(--linea);
 }
-.marca { font-weight: 700; color: var(--verde-texto); margin-right: 6px; letter-spacing: -0.01em; }
+.marca { font-weight: 700; color: var(--verde-texto); margin-right: 6px; letter-spacing: -0.01em; border: 0; background: none; padding: 4px 8px; border-radius: 8px; font-size: 15px; }
+.marca:hover, .marca.activa { background: var(--fondo); }
+.filtros { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 0 1 auto; }
+.filtros::-webkit-scrollbar { display: none; }
+.filtro { flex: none; display: flex; align-items: center; gap: 6px; border: 1px solid var(--linea); background: transparent; color: var(--tenue); border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 13px; white-space: nowrap; }
+.filtro .n { background: var(--fondo); color: var(--texto); border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 600; min-width: 22px; text-align: center; }
+.filtro:hover { color: var(--texto); }
+.filtro.activo { background: var(--verde); border-color: var(--verde); color: #fff; }
+.filtro.activo .n { background: rgba(255,255,255,0.25); color: #fff; }
 .pastilla { border: 1px solid var(--linea); background: var(--fondo); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; white-space: nowrap; }
 .pastilla.prueba { border-color: var(--verde); color: var(--verde-texto); }
 .pastilla.ok { border-color: var(--verde); color: var(--verde-texto); }
@@ -56,9 +64,11 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 .boton-menu:hover, .buscar:hover, .boton-menu.abierto { background: var(--fondo); color: var(--texto); }
 .buscar { border: 1px solid var(--linea); background: var(--fondo); margin: 0 4px; }
-kbd { font: inherit; font-size: 11.5px; color: var(--tenue); }
+kbd { white-space: nowrap; font: inherit; font-size: 11.5px; color: var(--tenue); }
 .avatar { width: 30px; justify-content: center; padding: 0; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 700; }
-@media (max-width: 1180px) { .rotulo { display: none; } .banner { display: none; } }
+@media (max-width: 1500px) { .rotulo { display: none; } }
+@media (max-width: 1180px) { .banner { display: none; } }
+.pastilla { margin-right: 4px; }
 
 .desplegable {
   position: absolute; top: 36px; left: 0; min-width: 230px; padding: 6px 0;

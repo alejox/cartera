@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, nextTick } from 'vue'
 import { e, avisar, abrirPanel } from './estado'
+import { panel, cerrarPanel } from './panel'
 import { MENUS, TODOS } from './comandos'
 import { t, idioma, IDIOMAS, cambiarIdioma } from '../shared/i18n'
 import { pedir } from '../shared/licencia'
@@ -26,6 +27,32 @@ const tituloBloqueo = computed(
     })[e.licencia.estado] || t('lic.bloqueo.titulo')
 )
 const libres = ['licencia', 'ajustes', 'respaldo', 'exportar']
+
+// ---------- Filtros de la lista de chats ----------
+const filtro = ref('')
+const DIA = 86400000
+const filtros = computed(() => {
+  const cs = (e.indice && e.indice.clientes) || []
+  const aviso = (e.indice && e.indice.diasAviso) || 3
+  const limite = new Date(Date.now() + aviso * DIA).toISOString().slice(0, 10)
+  const conteo = {}
+  for (const c of cs) for (const et of c.etiquetas || []) conteo[et] = (conteo[et] || 0) + 1
+  return [
+    { v: '', t: idioma.value === 'en' ? 'All' : 'Todos', n: cs.length },
+    { v: ':vencen', t: idioma.value === 'en' ? 'Due' : 'Vencen', n: cs.filter((c) => c.vence && c.vence <= limite).length },
+    { v: ':deben', t: idioma.value === 'en' ? 'Owe' : 'Deben', n: cs.filter((c) => c.saldo > 0).length },
+    { v: ':distribuidores', t: idioma.value === 'en' ? 'Resellers' : 'Distribuidores', n: cs.filter((c) => c.tipo === 'distribuidor').length },
+    ...Object.entries(conteo)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([v, n]) => ({ v, t: v, n })),
+  ]
+})
+function filtrar(v) {
+  filtro.value = filtro.value === v ? '' : v
+  window.dispatchEvent(new CustomEvent('cartera:filtro', { detail: filtro.value }))
+  if (panel.abierto) cerrarPanel()
+}
 
 // ---------- Ejecutar un comando ----------
 function ejecutar(c) {
@@ -173,14 +200,19 @@ const bannerPrueba = computed(() => e.licencia.estado === 'prueba' && e.licencia
 
 <template>
   <div class="barra" role="toolbar" aria-label="Cartera">
-    <span class="marca">Cartera</span>
-    <button class="pastilla" :class="pastilla.clase" @click="e.ventana = e.licencia.permitido ? 'licencia' : 'bloqueo'">{{ pastilla.texto }}</button>
+    <button class="marca" :class="{ activa: panel.abierto }" :title="t('abrirPanel')" @click="panel.abierto ? cerrarPanel() : abrirPanel({ tipo: 'ir', vista: 'hoy' })">Cartera</button>
+    <div v-if="e.indice && (e.indice.clientes || []).length" class="filtros" role="toolbar" :aria-label="t('clientes')">
+      <button v-for="f in filtros" :key="f.v" class="filtro" :class="{ activo: filtro === f.v }" :aria-pressed="filtro === f.v" @click="filtrar(f.v)">
+        {{ f.t }}<span class="n">{{ f.n }}</span>
+      </button>
+    </div>
+    <span class="espacio"></span>
     <div v-if="bannerPrueba" class="banner">
       {{ e.licencia.dias <= 1 ? t('lic.banner1') : t('lic.banner', { n: e.licencia.dias }) }}
       <button class="enlace" @click="e.ventana = 'licencia'">{{ t('lic.mejorar') }}</button>
       <button class="x" :aria-label="t('ocultar')" @click="e.bannerOculto = true">×</button>
     </div>
-    <span class="espacio"></span>
+    <button class="pastilla" :class="pastilla.clase" @click="e.ventana = e.licencia.permitido ? 'licencia' : 'bloqueo'">{{ pastilla.texto }}</button>
 
     <div v-for="m in MENUS" :key="m.id" class="menu">
       <button class="boton-menu" :class="{ abierto: e.menu === m.id }" :aria-expanded="e.menu === m.id" :title="t('menu.' + m.id)" @click="e.menu = e.menu === m.id ? '' : m.id; e.perfil = false">

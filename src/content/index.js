@@ -2,6 +2,7 @@
 // insignias en la lista de chats y la barra superior (Vue en Shadow DOM).
 import { createApp } from 'vue'
 import './puente.js'
+import './panel.js'
 import './insignias.js'
 import cssInsignias from './insignias.css?inline'
 import cssBarra from './barra.css?inline'
@@ -38,7 +39,11 @@ async function montar() {
   sombra.appendChild(contenedor)
 
   // Tema igual al de WhatsApp (clase "dark" en el body).
-  const tema = () => host.setAttribute('data-tema', document.body.classList.contains('dark') ? 'oscuro' : 'claro')
+  const tema = () => {
+    const valor = document.body.classList.contains('dark') ? 'oscuro' : 'claro'
+    host.setAttribute('data-tema', valor)
+    chrome.storage.local.set({ 'cartera:tema-wa': valor })
+  }
   tema()
   new MutationObserver(tema).observe(document.body, { attributes: true, attributeFilter: ['class'] })
 

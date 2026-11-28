@@ -24,15 +24,8 @@ export function avisar(texto) {
   reloj = setTimeout(() => (e.aviso = ''), 3200)
 }
 
-// Abre el panel lateral con una acción pendiente.
-export function abrirPanel(accion) {
-  try {
-    chrome.runtime.sendMessage({ t: 'cartera:abrir-panel' }).catch(() => {})
-    if (accion) chrome.storage.local.set({ 'cartera:accion': { ...accion, en: Date.now() } })
-  } catch (err) {
-    avisar('Cartera se actualizó: recarga esta pestaña')
-  }
-}
+// Abre el panel acoplado dentro de WhatsApp Web con una acción pendiente.
+export { abrirPanel } from './panel'
 
 export async function iniciarEstado() {
   const r = await chrome.storage.local.get(['cartera:wa', 'cartera:indice', 'cartera:desenfoque', 'cartera:novedades'])
