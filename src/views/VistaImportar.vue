@@ -1,24 +1,25 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { s, ir, importarClientes, avisar } from '../store'
+import { s, ir, importarClientes, avisar, todosLosOrigenes } from '../store'
 import { leerContactos, enExtension } from '../wa'
 import { leerCSV, leerArchivo, aCSV, descargar, copiar, hoy, listaDe, telefonoBonito } from '../util'
 import Icono from '../components/Icono.vue'
 
 // ---------- Desde WhatsApp Web ----------
-const linea = ref('')
+const lineasPrevias = todosLosOrigenes().filter((o) => /^l[ií]nea \d+$/i.test(o)).length
+const linea = ref('Línea ' + (lineasPrevias + 1))
 const leyendo = ref(false)
 const leido = ref(null)
 const error = ref('')
 const diag = ref(null)
-const elegidas = ref([])
-const distribuidoras = ref([])
-const incluirSinEtiqueta = ref(true)
+const reglas = reactive({}) // etiqueta -> 'cliente' | 'distribuidor' | 'omitir'
+const sinEtiqueta = ref('omitir')
+const SIN = '__sin'
 
 const mensajesError = {
   'sin-pestana': 'Abre web.whatsapp.com en esta ventana de Chrome e inicia sesión.',
-  'sin-puente': 'Recarga la pestaña de WhatsApp Web (F5) y vuelve a intentar.',
-  'sin-respuesta': 'WhatsApp Web no respondió. Espera a que carguen tus chats y vuelve a intentar.',
+  'sin-puente': 'Recarga la pestaña de WhatsApp Web y vuelve a intentar.',
+  'sin-respuesta': 'WhatsApp Web todavía está cargando. Espera a que aparezcan tus chats y vuelve a intentar.',
   'no-se-pudo-leer': 'No pudimos leer los contactos de esta versión de WhatsApp Web.',
 }
 
@@ -35,9 +36,9 @@ async function leer() {
   }
   leido.value = r
   diag.value = r.diag
-  const conteo = etiquetasLeidas.value.map((x) => x.nombre)
-  elegidas.value = conteo
-  distribuidoras.value = conteo.filter((e) => /distrib|mayor/i.test(e))
+  for (const k of Object.keys(reglas)) delete reglas[k]
+  for (const e of etiquetasLeidas.value) reglas[e.nombre] = /distrib|revend|mayor/i.test(e.nombre) ? 'distribuidor' : 'cliente'
+  sinEtiqueta.value = etiquetasLeidas.value.length ? 'omitir' : 'cliente'
 }
 
 const etiquetasLeidas = computed(() => {
@@ -46,29 +47,26 @@ const etiquetasLeidas = computed(() => {
   for (const c of leido.value.contactos) for (const e of c.etiquetas) mapa[e] = (mapa[e] || 0) + 1
   return Object.entries(mapa).map(([nombre, n]) => ({ nombre, n })).sort((a, b) => b.n - a.n)
 })
-const seleccion = computed(() => {
-  if (!leido.value) return []
-  return leido.value.contactos.filter((c) =>
-    c.etiquetas.length ? c.etiquetas.some((e) => elegidas.value.includes(e)) : incluirSinEtiqueta.value
-  )
-})
-const sinNumero = computed(() => seleccion.value.filter((c) => !c.telefono).length)
-const alternar = (lista, e) => {
-  const i = lista.value.indexOf(e)
-  if (i < 0) lista.value.push(e)
-  else lista.value.splice(i, 1)
+const cuantosSinEtiqueta = computed(() => (leido.value ? leido.value.contactos.filter((c) => !c.etiquetas.length).length : 0))
+
+// Qué pasa con cada contacto según las reglas elegidas.
+function destino(c) {
+  if (!c.etiquetas.length) return sinEtiqueta.value
+  const decisiones = c.etiquetas.map((e) => reglas[e] || 'cliente').filter((d) => d !== 'omitir')
+  if (!decisiones.length) return 'omitir'
+  return decisiones.includes('distribuidor') ? 'distribuidor' : 'cliente'
 }
-const comoFila = (c) => ({
-  nombre: c.nombre,
-  telefono: c.telefono,
-  etiquetas: c.etiquetas,
-  tipo: c.etiquetas.some((e) => distribuidoras.value.includes(e)) ? 'distribuidor' : 'cliente',
-  origen: linea.value.trim(),
+const seleccion = computed(() => (leido.value ? leido.value.contactos.filter((c) => destino(c) !== 'omitir') : []))
+const conNumero = computed(() => seleccion.value.filter((c) => c.telefono))
+const resumen = computed(() => {
+  const d = conNumero.value.filter((c) => destino(c) === 'distribuidor').length
+  return { clientes: conNumero.value.length - d, distribuidores: d, sinNumero: seleccion.value.length - conNumero.value.length }
 })
+const comoFila = (c) => ({ nombre: c.nombre, telefono: c.telefono, etiquetas: c.etiquetas, tipo: destino(c), origen: linea.value.trim() })
 
 function agregar() {
-  const r = importarClientes(seleccion.value.map(comoFila))
-  avisar(`${r.nuevos} nuevos, ${r.actualizados} ya estaban`)
+  const r = importarClientes(conNumero.value.map(comoFila))
+  avisar(r.actualizados ? `${r.nuevos} nuevos y ${r.actualizados} actualizados` : `${r.nuevos} contactos agregados`)
   leido.value = null
   ir('clientes')
 }
@@ -83,9 +81,14 @@ function descargarLeidos() {
 async function copiarDiag() {
   avisar((await copiar(JSON.stringify(diag.value, null, 2))) ? 'Diagnóstico copiado' : 'No se pudo copiar')
 }
+const opcionesRegla = [
+  ['omitir', 'No traer'],
+  ['cliente', 'Cliente'],
+  ['distribuidor', 'Distribuidor'],
+]
 
 // ---------- Desde CSV ----------
-const csv = reactive({ nombre: '', filas: [], cabecera: [], col: { nombre: -1, apellido: -1, telefono: -1, etiquetas: -1, tipo: -1, origen: -1, notas: -1 }, origen: '' })
+const csv = reactive({ nombre: '', filas: [], cabecera: [], col: { nombre: -1, apellido: -1, telefono: -1, etiquetas: -1, tipo: -1, origen: -1, notas: -1 }, origen: '', columnas: false })
 const campos = [
   ['nombre', 'Nombre'],
   ['apellido', 'Apellido'],
@@ -109,16 +112,14 @@ async function cargarCSV(ev) {
   const archivo = ev.target.files[0]
   if (!archivo) return
   const filas = leerCSV(await leerArchivo(archivo))
+  ev.target.value = ''
   if (filas.length < 2) return avisar('El archivo no tiene filas')
   csv.nombre = archivo.name
   csv.cabecera = filas[0].map((x) => x.trim())
   csv.filas = filas.slice(1)
-  for (const [k] of campos) {
-    const i = csv.cabecera.findIndex((h) => pistas[k].test(h))
-    csv.col[k] = i
-  }
+  for (const [k] of campos) csv.col[k] = csv.cabecera.findIndex((h) => pistas[k].test(h))
   if (csv.col.nombre < 0) csv.col.nombre = 0
-  ev.target.value = ''
+  csv.columnas = csv.col.telefono < 0
 }
 const valor = (fila, k) => (csv.col[k] >= 0 ? String(fila[csv.col[k]] || '').trim() : '')
 const filasCSV = computed(() =>
@@ -128,7 +129,7 @@ const filasCSV = computed(() =>
       nombre: [valor(f, 'nombre'), valor(f, 'apellido')].filter(Boolean).join(' '),
       telefono: valor(f, 'telefono').split(/:::|\//)[0],
       etiquetas: listaDe(valor(f, 'etiquetas').replace(/:::/g, ',')).filter((e) => !/^\*/.test(e)),
-      tipo: /distrib|mayor/.test(tipo) ? 'distribuidor' : 'cliente',
+      tipo: /distrib|mayor|revend/.test(tipo) ? 'distribuidor' : 'cliente',
       origen: valor(f, 'origen') || csv.origen.trim(),
       notas: valor(f, 'notas'),
     }
@@ -136,75 +137,85 @@ const filasCSV = computed(() =>
 )
 function importarCSV() {
   const r = importarClientes(filasCSV.value)
-  avisar(`${r.nuevos} nuevos, ${r.actualizados} ya estaban${r.sinNumero ? `, ${r.sinNumero} sin número` : ''}`)
+  avisar(`${r.nuevos} nuevos, ${r.actualizados} actualizados${r.sinNumero ? `, ${r.sinNumero} sin número` : ''}`)
   csv.filas = []
   ir('clientes')
 }
 </script>
 
 <template>
-  <button class="btn plano chico" style="align-self: flex-start; margin: -6px 0 -10px -8px" @click="ir('clientes')"><Icono n="atras" />Clientes</button>
+  <button class="btn plano chico volver" @click="ir('clientes')"><Icono n="atras" />Clientes</button>
   <section class="columna">
     <h1>Traer contactos</h1>
-    <p class="tenue">Si tienes varias líneas, trae una a la vez y ponle nombre. Los números repetidos se unen en un solo cliente.</p>
+    <p class="tenue">Trae una línea a la vez. Si un número está en varias líneas, queda como un solo cliente.</p>
   </section>
 
-  <section class="hoja relleno columna">
-    <h2>Desde WhatsApp Web</h2>
-    <template v-if="enExtension">
-      <p class="tenue chico">Lee tus chats, contactos y etiquetas de la sesión abierta. No envía nada ni lee tus conversaciones.</p>
+  <section v-if="enExtension" class="hoja relleno columna">
+    <template v-if="!leido">
+      <h2>Desde este WhatsApp Web</h2>
+      <p class="tenue chico">Leemos tus contactos y etiquetas de la sesión abierta. No leemos tus conversaciones ni enviamos nada.</p>
       <label class="campo">
-        <span>Nombre de esta línea</span>
-        <input v-model="linea" type="text" placeholder="Ej.: Línea 1" />
+        <span>¿Qué línea es esta?</span>
+        <input v-model="linea" type="text" placeholder="Línea 1" />
+        <small>Así sabrás de qué número venía cada cliente.</small>
       </label>
       <button class="btn primario" :disabled="leyendo" @click="leer">{{ leyendo ? 'Leyendo…' : 'Leer contactos' }}</button>
       <p v-if="error" class="aviso-caja">{{ error }}</p>
-      <button v-if="error && diag" class="btn chico" @click="copiarDiag">Copiar diagnóstico</button>
-
-      <template v-if="leido">
-        <p><b>{{ leido.contactos.length }}</b> contactos encontrados<template v-if="etiquetasLeidas.length">, con {{ etiquetasLeidas.length }} etiquetas</template>.</p>
-        <div v-if="etiquetasLeidas.length" class="campo">
-          <span>Etiquetas a traer</span>
-          <div class="chips">
-            <button v-for="e in etiquetasLeidas" :key="e.nombre" class="chip" :class="{ activo: elegidas.includes(e.nombre) }" @click="alternar(elegidas, e.nombre)">{{ e.nombre }} ({{ e.n }})</button>
-          </div>
-          <label class="fila chico"><input v-model="incluirSinEtiqueta" type="checkbox" /> Incluir contactos sin etiqueta</label>
-        </div>
-        <div v-if="etiquetasLeidas.length" class="campo">
-          <span>Estas etiquetas son distribuidores</span>
-          <div class="chips">
-            <button v-for="e in etiquetasLeidas" :key="'d' + e.nombre" class="chip" :class="{ activo: distribuidoras.includes(e.nombre) }" @click="alternar(distribuidoras, e.nombre)">{{ e.nombre }}</button>
-          </div>
-        </div>
-        <p v-if="sinNumero" class="aviso-caja">{{ sinNumero }} contactos no muestran su número (WhatsApp los oculta en algunos chats). Se descargan en el CSV pero no se agregan.</p>
-        <div class="fila envuelve">
-          <button class="btn primario" :disabled="!seleccion.length" @click="agregar">Agregar {{ seleccion.length - sinNumero }} a Cartera</button>
-          <button class="btn" :disabled="!seleccion.length" @click="descargarLeidos"><Icono n="exportar" />Descargar CSV</button>
-        </div>
-      </template>
+      <button v-if="error && diag" class="btn chico" style="align-self: flex-start" @click="copiarDiag">Copiar diagnóstico para soporte</button>
     </template>
-    <p v-else class="tenue">Instala la extensión de Cartera en Chrome y ábrela al lado de WhatsApp Web para leer tus contactos con sus etiquetas.</p>
+
+    <template v-else>
+      <div class="fila entre">
+        <h2>{{ linea || 'Esta línea' }}</h2>
+        <button class="btn plano chico" @click="leido = null">Cambiar</button>
+      </div>
+      <p class="tenue chico">Encontramos {{ leido.contactos.length.toLocaleString('es') }} contactos. Elige qué traer según su etiqueta de WhatsApp.</p>
+
+      <div class="lista reglas">
+        <div v-for="e in etiquetasLeidas" :key="e.nombre" class="item regla">
+          <div class="cuerpo">
+            <div class="nombre">{{ e.nombre }}</div>
+            <div class="detalle">{{ e.n }} {{ e.n === 1 ? 'contacto' : 'contactos' }}</div>
+          </div>
+          <div class="segmentos mini" role="radiogroup" :aria-label="'Qué hacer con ' + e.nombre">
+            <button v-for="[v, t] in opcionesRegla" :key="v" type="button" role="radio" :aria-checked="reglas[e.nombre] === v" :class="{ activo: reglas[e.nombre] === v }" @click="reglas[e.nombre] = v">{{ t }}</button>
+          </div>
+        </div>
+        <div v-if="cuantosSinEtiqueta" class="item regla">
+          <div class="cuerpo">
+            <div class="nombre">Sin etiqueta</div>
+            <div class="detalle">{{ cuantosSinEtiqueta.toLocaleString('es') }} contactos, muchos no son clientes</div>
+          </div>
+          <div class="segmentos mini" role="radiogroup" aria-label="Qué hacer con los contactos sin etiqueta">
+            <button v-for="[v, t] in opcionesRegla" :key="v" type="button" role="radio" :aria-checked="sinEtiqueta === v" :class="{ activo: sinEtiqueta === v }" @click="sinEtiqueta = v">{{ t }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="resumen-importar">
+        <p v-if="conNumero.length">
+          Vas a agregar <b>{{ resumen.clientes.toLocaleString('es') }}</b> {{ resumen.clientes === 1 ? 'cliente' : 'clientes' }}<template v-if="resumen.distribuidores">
+            y <b>{{ resumen.distribuidores }}</b> {{ resumen.distribuidores === 1 ? 'distribuidor' : 'distribuidores' }}</template>.
+        </p>
+        <p v-else>Elige al menos una etiqueta para traer.</p>
+        <p v-if="resumen.sinNumero" class="tenue chico">{{ resumen.sinNumero }} no se agregan porque WhatsApp no muestra su número.</p>
+      </div>
+      <div class="fila envuelve">
+        <button class="btn primario" :disabled="!conNumero.length" @click="agregar">Agregar a Cartera</button>
+        <button class="btn" :disabled="!seleccion.length" @click="descargarLeidos"><Icono n="exportar" />Descargar CSV</button>
+      </div>
+    </template>
   </section>
 
   <section class="hoja relleno columna">
-    <h2>Desde un archivo CSV</h2>
-    <p class="tenue chico">Sirve el que descargas de Google Contactos, de Excel o de otra herramienta.</p>
+    <h2>Desde un archivo</h2>
+    <p class="tenue chico">Un CSV de Google Contactos, Excel u otra herramienta.</p>
     <label class="btn" style="align-self: flex-start">
       <Icono n="importar" />Elegir archivo
       <input type="file" accept=".csv,text/csv" class="oculto" @change="cargarCSV" />
     </label>
     <template v-if="csv.filas.length">
       <p><b>{{ csv.filas.length }}</b> filas en {{ csv.nombre }}</p>
-      <div class="dos">
-        <label v-for="[k, t] in campos" :key="k" class="campo">
-          <span>{{ t }}</span>
-          <select v-model="csv.col[k]">
-            <option :value="-1">No usar</option>
-            <option v-for="(h, i) in csv.cabecera" :key="i" :value="i">{{ h || 'Columna ' + (i + 1) }}</option>
-          </select>
-        </label>
-      </div>
-      <label class="campo"><span>Origen para todas</span><input v-model="csv.origen" type="text" placeholder="Ej.: Línea 2" /></label>
       <div class="lista">
         <div v-for="(f, i) in filasCSV.slice(0, 3)" :key="i" class="item">
           <div class="cuerpo">
@@ -213,7 +224,20 @@ function importarCSV() {
           </div>
         </div>
       </div>
-      <button class="btn primario" @click="importarCSV">Importar {{ csv.filas.length }} contactos</button>
+      <p v-if="csv.col.telefono < 0" class="aviso-caja">No encontramos la columna del teléfono. Elígela abajo.</p>
+      <button v-if="!csv.columnas" class="btn plano chico" style="align-self: flex-start" @click="csv.columnas = true">¿Se ve mal? Ajustar columnas</button>
+      <div v-if="csv.columnas" class="dos">
+        <label v-for="[k, t] in campos" :key="k" class="campo">
+          <span>{{ t }}</span>
+          <select v-model="csv.col[k]">
+            <option :value="-1">No usar</option>
+            <option v-for="(h, i) in csv.cabecera" :key="i" :value="i">{{ h || 'Columna ' + (i + 1) }}</option>
+          </select>
+        </label>
+      </div>
+      <label class="campo"><span>¿De qué línea son?</span><input v-model="csv.origen" type="text" placeholder="Opcional" /></label>
+      <button class="btn primario" :disabled="csv.col.telefono < 0" @click="importarCSV">Agregar {{ csv.filas.length }} contactos</button>
     </template>
   </section>
+  <p v-if="!enExtension" class="tenue chico">Para leer tus etiquetas de WhatsApp, abre Cartera desde la extensión de Chrome al lado de WhatsApp Web.</p>
 </template>

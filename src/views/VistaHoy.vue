@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { s, ir, abrir, m, editar, nombreProducto, avisar } from '../store'
+import { s, ir, abrir, m, editar, nombreProducto, avisar, guardarAjustes } from '../store'
 import { vencimientos, cobros, recordatorios, cuentasProveedor, porHacer, escribir } from '../pendientes'
 import { fechaLarga, hoy } from '../util'
 import { enExtension } from '../wa'
@@ -14,6 +14,18 @@ const frase = computed(() => {
   if (!n) return 'Nada pendiente. Todos al día.'
   return n === 1 ? 'Una persona para escribirle hoy.' : `${n} personas para escribirles hoy.`
 })
+const pasos = computed(() => [
+  { hecho: s.clientes.length > 0, titulo: 'Trae tus contactos', detalle: 'Con sus etiquetas de WhatsApp', accion: () => ir('importar') },
+  {
+    hecho: s.productos.length > 0 && !s.productos.some((p) => p.ejemplo),
+    titulo: 'Revisa lo que vendes',
+    detalle: s.productos.some((p) => p.ejemplo) ? 'Dejamos un ejemplo: ajusta nombre y precio' : 'Planes, productos o servicios',
+    accion: () => ir('catalogo'),
+  },
+  { hecho: s.ventas.length > 0, titulo: 'Registra tu primera venta', detalle: 'Y Cartera te avisa cuando venza', accion: () => abrir('venta') },
+])
+const mostrarGuia = computed(() => !s.ajustes.guiaCerrada && pasos.value.some((p) => !p.hecho))
+const hechos = computed(() => pasos.value.filter((p) => p.hecho).length)
 const inicial = (c) => (c?.nombre || '?').trim().charAt(0).toUpperCase()
 function hecho(n) {
   editar('notas', n.id, { hecho: true })
@@ -32,10 +44,23 @@ function hecho(n) {
     <button class="btn primario" @click="abrir('venta')">Nueva venta</button>
   </section>
 
-  <section v-if="!s.clientes.length" class="hoja vacio columna">
-    <h3>Aún no tienes clientes</h3>
-    <p>Trae tus contactos y etiquetas de WhatsApp Web, o súbelos desde un CSV.</p>
-    <button class="btn primario" @click="ir('importar')">Traer contactos</button>
+  <section v-if="mostrarGuia" class="hoja guia">
+    <header class="fila entre">
+      <h2>Primeros pasos</h2>
+      <span class="tenue chico">{{ hechos }} de 3</span>
+    </header>
+    <ol>
+      <li v-for="(p, i) in pasos" :key="i" :class="{ hecho: p.hecho }">
+        <button type="button" class="paso" :disabled="p.hecho" @click="p.accion">
+          <span class="numero" aria-hidden="true">{{ p.hecho ? '✓' : i + 1 }}</span>
+          <span class="cuerpo">
+            <b>{{ p.titulo }}</b>
+            <span>{{ p.hecho ? 'Listo' : p.detalle }}</span>
+          </span>
+        </button>
+      </li>
+    </ol>
+    <button v-if="hechos" class="btn plano chico" @click="guardarAjustes({ guiaCerrada: true })">Ocultar</button>
   </section>
 
   <section v-if="vencimientos.length" class="seccion">
@@ -59,7 +84,7 @@ function hecho(n) {
   </section>
 
   <section v-if="recordatorios.length" class="seccion">
-    <header><h2>Prometiste</h2><span class="cuenta">{{ recordatorios.length }}</span></header>
+    <header><h2>Recordatorios</h2><span class="cuenta">{{ recordatorios.length }}</span></header>
     <div class="lista">
       <div v-for="x in recordatorios" :key="x.nota.id" class="item">
         <div class="cuerpo toca" @click="x.cliente && ir('cliente', { id: x.cliente.id })">
@@ -104,7 +129,7 @@ function hecho(n) {
     </div>
   </section>
 
-  <section v-if="s.clientes.length && !porHacer && !cuentasProveedor.length" class="hoja vacio">
+  <section v-if="s.clientes.length && !porHacer && !cuentasProveedor.length && !mostrarGuia" class="hoja vacio">
     <h3>Todo al día</h3>
     <p>Cuando algo esté por vencer o alguien te deba, aparece aquí.</p>
   </section>

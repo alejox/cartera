@@ -58,7 +58,7 @@ function eliminar() {
 
 <template>
   <template v-if="c">
-    <button class="btn plano chico" style="align-self: flex-start; margin: -6px 0 -10px -8px" @click="ir('clientes')"><Icono n="atras" />Clientes</button>
+    <button class="btn plano chico volver" @click="ir('clientes')"><Icono n="atras" />Clientes</button>
 
     <section class="columna">
       <div class="fila entre">

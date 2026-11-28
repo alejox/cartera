@@ -93,5 +93,5 @@ export async function abrirChat(tel, texto = '') {
 }
 
 export function abrirEnPestana() {
-  if (enExtension) chrome.tabs.create({ url: chrome.runtime.getURL('app/index.html') })
+  if (enExtension) chrome.tabs.create({ url: chrome.runtime.getURL('app/index.html?pestana=1') })
 }

@@ -81,11 +81,13 @@
     return el ? el.getAttribute('title') : ''
   }
 
-  function insignias(c) {
+  // En la lista solo va lo que pide acción; WhatsApp ya muestra las etiquetas.
+  function insignias(c, compacto) {
     // Primero lo que pide acción (vence, debe), luego quién es.
     const partes = []
     if (c.vence && estadoPlazo(c.vence) !== 'ok') partes.push([textoPlazo(c.vence), 'cartera-plazo cartera-' + estadoPlazo(c.vence)])
     if (c.saldo > 0) partes.push(['Debe ' + dinero(c.saldo), 'cartera-debe'])
+    if (compacto) return partes
     if (c.tipo === 'distribuidor') partes.push(['Distribuidor', 'cartera-tipo', '#6a37b3'])
     for (const e of c.etiquetas || [])
       if (!(c.tipo === 'distribuidor' && /distrib/i.test(e)) && !/^cliente$/i.test(e)) partes.push([e, 'cartera-etq', color(e)])
@@ -107,9 +109,9 @@
     for (const fila of filas()) {
       const titulo = tituloDe(fila)
       const c = activo ? buscar(titulo) : null
-      const clave = c ? JSON.stringify(insignias(c)) : ''
+      const clave = c ? JSON.stringify(insignias(c, true)) : ''
       let caja = fila.querySelector('.cartera-insignias')
-      if (!c) {
+      if (!c || !insignias(c, true).length) {
         if (caja) caja.remove()
       } else if (!caja || caja.dataset.clave !== clave) {
         if (!caja) {
@@ -122,7 +124,7 @@
         }
         caja.dataset.clave = clave
         caja.replaceChildren(
-          ...insignias(c).map(([texto, clase, fondo]) => {
+          ...insignias(c, true).map(([texto, clase, fondo]) => {
             const s = document.createElement('span')
             s.className = 'cartera-ins ' + clase
             s.textContent = texto

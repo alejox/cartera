@@ -122,7 +122,7 @@ function reiniciar() {
           <div class="detalle">{{ telefonoBonito(siguiente.telefono) }}<template v-if="siguiente.origen">, de {{ siguiente.origen }}</template></div>
         </div>
       </div>
-      <p class="chico" style="white-space: pre-wrap; background: #f1f8f4; border-radius: 10px; padding: 10px 12px">{{ vista }}</p>
+      <p class="chico vista-previa">{{ vista }}</p>
       <div v-if="llegoAlTope" class="aviso-caja">
         Llegaste al tope de {{ tope }} chats nuevos hoy. Seguir mañana protege tu número.
         <a href="#" @click.prevent="forzar = true">Continuar igual</a>

@@ -71,7 +71,7 @@ function borrarProveedor(p) {
         <span class="tenue chico">{{ existenciasDe(p).length ? existenciasDe(p).length + (p.tipo === 'producto' ? ' lotes' : ' cuentas') : '' }}</span>
       </div>
       <div v-if="abierto === p.id" class="columna" style="padding: 0 14px 14px">
-        <div v-for="e in existenciasDe(p)" :key="e.id" class="hoja relleno columna" style="background: #f7f9fa">
+        <div v-for="e in existenciasDe(p)" :key="e.id" class="hoja relleno columna interior">
           <div class="fila entre">
             <div>
               <h3>{{ e.nombre }}</h3>

@@ -74,6 +74,13 @@ function reiniciar() {
   </form>
 
   <section class="hoja relleno columna">
+    <h2>Apariencia</h2>
+    <div class="segmentos" role="radiogroup" aria-label="Tema">
+      <button v-for="[v, t] in [['auto', 'Como el sistema'], ['claro', 'Claro'], ['oscuro', 'Oscuro']]" :key="v" type="button" role="radio" :aria-checked="(s.ajustes.tema || 'auto') === v" :class="{ activo: (s.ajustes.tema || 'auto') === v }" @click="guardarAjustes({ tema: v })">{{ t }}</button>
+    </div>
+  </section>
+
+  <section class="hoja relleno columna">
     <h2>Dentro de WhatsApp Web</h2>
     <label class="fila">
       <input type="checkbox" :checked="s.ajustes.integracion !== false" @change="guardarAjustes({ integracion: $event.target.checked })" />

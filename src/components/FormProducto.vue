@@ -28,6 +28,7 @@ function guardar() {
     duracion_dias: f.tipo === 'suscripcion' ? Number(f.duracion_dias) || 30 : 0,
     campos_unidad: listaDe(f.campos_unidad),
     campos_venta: listaDe(f.campos_venta),
+    ejemplo: false,
   }
   if (p) editar('productos', p.id, datos)
   else crear('productos', datos)

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { s, ir } from './store'
 import { porHacer } from './pendientes'
 import { enExtension, abrirEnPestana } from './wa'
@@ -34,6 +34,11 @@ const pestanas = [
 const actual = computed(() => vistas[s.vista.n] || VistaHoy)
 const grupo = computed(() => ({ cliente: 'clientes', importar: 'clientes' })[s.vista.n] || s.vista.n)
 const enPanel = enExtension && !location.search.includes('pestana')
+watchEffect(() => {
+  const tema = s.ajustes.tema || 'auto'
+  if (tema === 'auto') delete document.documentElement.dataset.tema
+  else document.documentElement.dataset.tema = tema
+})
 </script>
 
 <template>
@@ -50,8 +55,11 @@ const enPanel = enExtension && !location.search.includes('pestana')
     </nav>
     <div class="marco">
       <header class="barra">
-        <span class="marca">Carter<i>a</i></span>
-        <span class="negocio">{{ s.ajustes.negocio }}</span>
+        <span v-if="enPanel" class="titulo-panel">{{ s.ajustes.negocio }}</span>
+        <template v-else>
+          <span class="marca">Carter<i>a</i></span>
+          <span class="negocio">{{ s.ajustes.negocio }}</span>
+        </template>
         <span class="espacio"></span>
         <span v-if="s.nube" class="sincro" :class="s.sincro" :title="{ ok: 'Guardado en la nube', guardando: 'Guardando…', error: 'No se pudo guardar' }[s.sincro]"></span>
         <button v-if="enPanel" class="btn plano chico" title="Abrir en una pestaña grande" @click="abrirEnPestana">

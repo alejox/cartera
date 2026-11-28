@@ -12,6 +12,7 @@ export const AJUSTES_BASE = {
   diasAviso: 3,
   topeDiario: 40,
   integracion: true,
+  tema: 'auto',
 }
 
 export const s = reactive({
@@ -350,5 +351,5 @@ export function cargarEjemplo(tipo) {
     ],
   }
   const lista = tipo === 'mixto' ? [...ejemplos.suscripciones, ...ejemplos.productos, ...ejemplos.servicios] : ejemplos[tipo] || []
-  for (const p of lista) crear('productos', { ...p })
+  for (const p of lista) crear('productos', { ...p, ejemplo: true })
 }
