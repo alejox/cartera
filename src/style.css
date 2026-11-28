@@ -233,3 +233,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .sincro { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
 .sincro.guardando { background: var(--pronto); }
 .sincro.error { background: var(--vencido); }
+
+.clave { position: relative; display: block; }
+.clave input { padding-right: 46px; }
+.clave .btn { position: absolute; right: 4px; top: 4px; }
+.campo > .clave { font-size: 15px; font-weight: 400; color: inherit; }
+.campo small.debe { color: var(--vencido); }
