@@ -237,6 +237,34 @@
     window.postMessage({ __cartera: 'respuesta', id, datos }, location.origin)
   })
 
+  // Para las etiquetas en la lista: título visible del chat -> número.
+  let mapaPrevio = ''
+  function publicarTitulos() {
+    const C = colecciones()
+    if (!C || !C.Chat) return
+    const mapa = {}
+    for (const chat of modelos(C.Chat)) {
+      const id = serie(chat.id)
+      if (!esPersona(id)) continue
+      const contacto = intento(() => chat.contact)
+      const titulo = intento(() => chat.formattedTitle) || nombreDe(chat, contacto)
+      const tel = numeroDe(chat.id, contacto)
+      if (titulo && tel) mapa[titulo.trim()] = tel
+    }
+    const json = JSON.stringify(mapa)
+    if (json === mapaPrevio) return
+    mapaPrevio = json
+    window.postMessage({ __cartera: 'titulos', mapa }, location.origin)
+  }
+  setInterval(() => intento(publicarTitulos), 8000)
+  setTimeout(() => intento(publicarTitulos), 2500)
+  window.addEventListener('message', (ev) => {
+    if (ev.source === window && ev.data && ev.data.__cartera === 'pedir-titulos') {
+      mapaPrevio = ''
+      intento(publicarTitulos)
+    }
+  })
+
   // Avisar al panel cuando cambia el chat abierto.
   let ultimo = ''
   setInterval(() => {

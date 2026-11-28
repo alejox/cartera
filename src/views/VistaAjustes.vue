@@ -73,6 +73,14 @@ function reiniciar() {
     <button class="btn primario" style="align-self: flex-start">Guardar ajustes</button>
   </form>
 
+  <section class="hoja relleno columna">
+    <h2>Dentro de WhatsApp Web</h2>
+    <label class="fila">
+      <input type="checkbox" :checked="s.ajustes.integracion !== false" @change="guardarAjustes({ integracion: $event.target.checked })" />
+      <span>Mostrar etiquetas, vencimientos y saldos en la lista de chats, filtros arriba y una franja con acciones en el chat abierto</span>
+    </label>
+  </section>
+
   <section class="seccion">
     <header><h2>Plantillas</h2><button class="btn chico" @click="nuevaPlantilla"><Icono n="mas" />Nueva</button></header>
     <p class="tenue chico">Puedes usar {nombre}, {producto}, {vence}, {saldo}, {datos}, {negocio} y {numero}.</p>

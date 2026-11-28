@@ -11,6 +11,7 @@ export const AJUSTES_BASE = {
   prefijo: '57',
   diasAviso: 3,
   topeDiario: 40,
+  integracion: true,
 }
 
 export const s = reactive({
