@@ -1,0 +1,68 @@
+<script setup>
+import { computed } from 'vue'
+import { s, ir } from './store'
+import { porHacer } from './pendientes'
+import { enExtension, abrirEnPestana } from './wa'
+import Icono from './components/Icono.vue'
+import Ventana from './components/Ventana.vue'
+import Bienvenida from './views/Bienvenida.vue'
+import Entrar from './views/Entrar.vue'
+import VistaHoy from './views/VistaHoy.vue'
+import VistaClientes from './views/VistaClientes.vue'
+import VistaCliente from './views/VistaCliente.vue'
+import VistaCatalogo from './views/VistaCatalogo.vue'
+import VistaEnvios from './views/VistaEnvios.vue'
+import VistaImportar from './views/VistaImportar.vue'
+import VistaAjustes from './views/VistaAjustes.vue'
+
+const vistas = {
+  hoy: VistaHoy,
+  clientes: VistaClientes,
+  cliente: VistaCliente,
+  catalogo: VistaCatalogo,
+  envios: VistaEnvios,
+  importar: VistaImportar,
+  ajustes: VistaAjustes,
+}
+const pestanas = [
+  { n: 'hoy', t: 'Hoy' },
+  { n: 'clientes', t: 'Clientes' },
+  { n: 'catalogo', t: 'Catálogo' },
+  { n: 'envios', t: 'Envíos' },
+  { n: 'ajustes', t: 'Ajustes' },
+]
+const actual = computed(() => vistas[s.vista.n] || VistaHoy)
+const grupo = computed(() => ({ cliente: 'clientes', importar: 'clientes' })[s.vista.n] || s.vista.n)
+const enPanel = enExtension && !location.search.includes('pestana')
+</script>
+
+<template>
+  <div v-if="!s.lista" class="bienvenida tenue">Cargando…</div>
+  <div v-else-if="s.nube && !s.usuario"><Entrar /></div>
+  <div v-else-if="!s.ajustes.listo"><Bienvenida /></div>
+  <div v-else class="app">
+    <nav class="pestanas" aria-label="Secciones">
+      <button v-for="p in pestanas" :key="p.n" :class="{ activa: grupo === p.n }" :aria-current="grupo === p.n ? 'page' : null" @click="ir(p.n)">
+        <Icono :n="p.n" />
+        <span>{{ p.t }}</span>
+        <span v-if="p.n === 'hoy' && porHacer" class="globo">{{ porHacer }}</span>
+      </button>
+    </nav>
+    <div class="marco">
+      <header class="barra">
+        <span class="marca">Carter<i>a</i></span>
+        <span class="negocio">{{ s.ajustes.negocio }}</span>
+        <span class="espacio"></span>
+        <span v-if="s.nube" class="sincro" :class="s.sincro" :title="{ ok: 'Guardado en la nube', guardando: 'Guardando…', error: 'No se pudo guardar' }[s.sincro]"></span>
+        <button v-if="enPanel" class="btn plano chico" title="Abrir en una pestaña grande" @click="abrirEnPestana">
+          <Icono n="pestana" />
+        </button>
+      </header>
+      <main class="contenido">
+        <component :is="actual" :key="s.vista.n + (s.vista.id || '')" />
+      </main>
+    </div>
+  </div>
+  <Ventana />
+  <div v-if="s.mensaje" class="toast" role="status">{{ s.mensaje }}</div>
+</template>
