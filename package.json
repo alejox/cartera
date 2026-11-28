@@ -1,16 +1,17 @@
 {
   "name": "cartera",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/empaquetar.mjs"
+    "build": "node scripts/construir.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.0.0",
     "@fontsource-variable/figtree": "^5.0.0",
     "@supabase/supabase-js": "^2.119.2",
+    "@wppconnect/wa-js": "^4.8.5",
     "vue": "^3.5.0"
   },
   "devDependencies": {

@@ -1,16 +1,9 @@
-CARTERA 0.1 (MVP)
+CARTERA 0.4
 
-Instalar en Chrome
-1. Descomprime este .zip en una carpeta que no vayas a borrar.
-2. Abre chrome://extensions y activa "Modo de desarrollador" (arriba a la derecha).
-3. Pulsa "Cargar descomprimida" y elige la carpeta.
-4. Abre web.whatsapp.com, fija el ícono de Cartera y púlsalo: se abre el panel lateral.
+Instalar o actualizar en Chrome
+1. Descomprime este .zip encima de la carpeta de la versión anterior (reemplaza los archivos).
+2. En chrome://extensions pulsa recargar en Cartera (o "Cargar descomprimida" si es la primera vez).
+3. Recarga la pestaña de WhatsApp Web.
 
-Traer contactos de una línea
-1. Inicia sesión en WhatsApp Web con la línea.
-2. En Cartera: Clientes > Traer > ponle nombre a la línea > Leer contactos.
-3. Elige etiquetas, marca cuáles son distribuidores y pulsa Agregar (o Descargar CSV).
-4. Cierra sesión, entra con la siguiente línea y repite. Los números repetidos se unen.
-
-Si la lectura falla, pulsa "Copiar diagnóstico" y envíaselo al desarrollador.
-Los datos se guardan en este Chrome. Descarga un respaldo desde Ajustes.
+Arriba de WhatsApp Web aparece la barra de Cartera: menús, búsqueda (Ctrl+K) y tu perfil.
+El ícono de Cartera abre el panel lateral con clientes, ventas y cobros.

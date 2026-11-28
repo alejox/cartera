@@ -3,14 +3,16 @@
   "name": "Cartera: clientes, ventas y cobros junto a tu chat",
   "short_name": "Cartera",
   "version": "0.2.0",
-  "description": "Lleva tus clientes, ventas, vencimientos y cobros en un panel al lado de WhatsApp Web. Herramienta independiente, no afiliada a WhatsApp.",
+  "description": "CRM para WhatsApp Web: clientes, ventas, vencimientos y cobros al lado de tus chats. Herramienta independiente, no afiliada a WhatsApp.",
   "permissions": [
     "sidePanel",
     "storage",
-    "unlimitedStorage"
+    "unlimitedStorage",
+    "alarms"
   ],
   "host_permissions": [
-    "https://web.whatsapp.com/*"
+    "https://web.whatsapp.com/*",
+    "https://dziuttmupkfmtyejnbty.supabase.co/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -32,7 +34,9 @@
         "https://web.whatsapp.com/*"
       ],
       "js": [
-        "content/page.js"
+        "page-config.js",
+        "vendor/wppconnect-wa.js",
+        "page.js"
       ],
       "world": "MAIN",
       "run_at": "document_idle"
@@ -42,19 +46,7 @@
         "https://web.whatsapp.com/*"
       ],
       "js": [
-        "content/bridge.js"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://web.whatsapp.com/*"
-      ],
-      "js": [
-        "content/overlay.js"
-      ],
-      "css": [
-        "content/overlay.css"
+        "content.js"
       ],
       "run_at": "document_idle"
     }
