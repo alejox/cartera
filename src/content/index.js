@@ -1,4 +1,4 @@
-// Script de contenido de Cartera en WhatsApp Web: puente con la página,
+// Script de contenido de TolkToc en WhatsApp Web: puente con la página,
 // insignias en la lista de chats y la barra superior (Vue en Shadow DOM).
 import { createApp } from 'vue'
 import './puente.js'

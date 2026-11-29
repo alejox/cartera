@@ -326,7 +326,7 @@ export function iniciarLector() {
     return { conteos: c, etiquetas }
   }
 
-  // Números de teléfono -> ids de chat, para las pestañas de Cartera (Vencen, Deben…).
+  // Números de teléfono -> ids de chat, para las pestañas de TolkToc (Vencen, Deben…).
   async function idsPorTelefono(telefonos) {
     const W = wpp()
     const buscados = new Set((telefonos || []).map(String))

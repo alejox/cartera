@@ -1,4 +1,4 @@
-# Cartera
+# TolkToc
 
 Clientes, ventas, vencimientos y cobros en un panel al lado de WhatsApp Web (extensión de Chrome, Manifest V3). Vue 3 + Vite, con Supabase como backend opcional.
 
@@ -23,4 +23,4 @@ npm run build          # dist/cartera-extension (cargar descomprimida) y dist/ca
 
 Cifrado de campos sensibles, cobro y límites por plan, páginas web (landing, privacidad, confirmación de correo) y publicación en Chrome Web Store.
 
-Cartera es independiente y no está afiliada a WhatsApp ni a Meta.
+TolkToc es independiente y no está afiliada a WhatsApp ni a Meta.

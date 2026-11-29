@@ -1,4 +1,4 @@
-// IndexedDB mínimo: un almacén clave/valor. Es la base local de Cartera.
+// IndexedDB mínimo: un almacén clave/valor. Es la base local de TolkToc.
 const NOMBRE = 'cartera'
 let abierta = null
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 6 118 118">
+  <defs>
+    <linearGradient id="frente" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4FA3E6"/>
+      <stop offset="1" stop-color="#1F6FC5"/>
+    </linearGradient>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D3E8F7"/>
+      <stop offset="1" stop-color="#9CC9EA"/>
+    </linearGradient>
+  </defs>
+  <path d="M80 8a42 42 0 0 1 30 71l9 19-21-7A42 42 0 1 1 80 8Z" fill="url(#fondo)"/>
+  <path d="M50 22a44 44 0 1 1-20 83l-22 8 9-19A44 44 0 0 1 50 22Z" fill="url(#frente)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="50" y="82" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="56" fill="#fff">T</text>
+</svg>

@@ -1,4 +1,4 @@
-// Service worker de Cartera: ícono, licencia, alarmas y novedades.
+// Service worker de TolkToc: ícono, licencia, alarmas y novedades.
 import { validar, activar, dispositivos, planes, novedades } from './licencia'
 
 // El ícono abre o cierra el panel dentro de WhatsApp Web (o abre WhatsApp Web).

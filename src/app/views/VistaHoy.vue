@@ -22,7 +22,7 @@ const pasos = computed(() => [
     detalle: s.productos.some((p) => p.ejemplo) ? 'Dejamos un ejemplo: ajusta nombre y precio' : 'Planes, productos o servicios',
     accion: () => ir('catalogo'),
   },
-  { hecho: s.ventas.length > 0, titulo: 'Registra tu primera venta', detalle: 'Y Cartera te avisa cuando venza', accion: () => abrir('venta') },
+  { hecho: s.ventas.length > 0, titulo: 'Registra tu primera venta', detalle: 'Y TolkToc te avisa cuando venza', accion: () => abrir('venta') },
 ])
 const mostrarGuia = computed(() => !s.ajustes.guiaCerrada && pasos.value.some((p) => !p.hecho))
 const hechos = computed(() => pasos.value.filter((p) => p.hecho).length)

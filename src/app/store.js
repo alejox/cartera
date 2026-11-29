@@ -257,7 +257,7 @@ export async function iniciar() {
     if (hayNube) {
       alFallar((e) => {
         s.sincro = 'pendiente'
-        console.warn('Cartera: sin sincronizar', e)
+        console.warn('TolkToc: sin sincronizar', e)
       })
       alSincronizar((estado) => {
         if (s.sincro !== 'pendiente' || estado === 'ok') s.sincro = estado
@@ -331,7 +331,7 @@ export function respaldo() {
 }
 export function restaurar(texto) {
   const datos = JSON.parse(texto)
-  if (!datos || !Array.isArray(datos.clientes)) throw new Error('El archivo no es un respaldo de Cartera')
+  if (!datos || !Array.isArray(datos.clientes)) throw new Error('El archivo no es un respaldo de TolkToc')
   for (const t of TABLAS) {
     s[t] = Array.isArray(datos[t]) ? datos[t] : []
     guardar(t)

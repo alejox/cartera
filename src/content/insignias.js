@@ -1,4 +1,4 @@
-// Muestra datos de Cartera dentro de WhatsApp Web: etiquetas y estado en la
+// Muestra datos de TolkToc dentro de WhatsApp Web: etiquetas y estado en la
 // lista de chats, una barra de filtros y una franja en el chat abierto.
 // Solo agrega elementos visuales; no envía mensajes ni lee conversaciones.
 (() => {
@@ -137,7 +137,7 @@
     }
   }
 
-  // El filtro lo elige la barra superior de Cartera.
+  // El filtro lo elige la barra superior de TolkToc.
   window.addEventListener('cartera:filtro', (ev) => {
     filtro = ev.detail || ''
     programar()
@@ -170,7 +170,7 @@
     const hijos = []
     const marca = document.createElement('span')
     marca.className = 'cartera-marca'
-    marca.textContent = 'Cartera'
+    marca.textContent = 'TolkToc'
     hijos.push(marca)
     if (c) {
       for (const [texto, clase, fondo] of insignias(c)) {
@@ -189,7 +189,7 @@
     } else {
       const s = document.createElement('span')
       s.className = 'cartera-nota'
-      s.textContent = 'No está en Cartera'
+      s.textContent = 'No está en TolkToc'
       hijos.push(s)
     }
     const espacio = document.createElement('span')
@@ -209,7 +209,7 @@
       hijos.push(boton('Nota', () => accion('nota', { clienteId: c.id })))
       hijos.push(boton('Ficha', () => accion('ficha', { clienteId: c.id })))
     } else {
-      hijos.push(boton('Agregar a Cartera', () => accion('cliente', { nombre: titulo, telefono: tel }), true))
+      hijos.push(boton('Agregar a TolkToc', () => accion('cliente', { nombre: titulo, telefono: tel }), true))
     }
     franja.replaceChildren(...hijos)
     if (franja.previousElementSibling !== header) header.insertAdjacentElement('afterend', franja)

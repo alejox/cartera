@@ -1,4 +1,5 @@
 <script setup>
+import logo from '../assets/logo.svg'
 import { reactive } from 'vue'
 import { entrar, registrarse, recuperar } from '../../shared/nube'
 import { s, sincronizar, avisar, ir } from '../store'
@@ -47,7 +48,7 @@ const textos = { entrar: 'Iniciar sesión', crear: 'Crear cuenta', recuperar: 'E
 <template>
   <div class="bienvenida">
     <button class="btn plano chico volver" @click="ir(s.ajustes.listo ? 'ajustes' : 'hoy')">Volver</button>
-    <span class="marca">Carter<i>a</i></span>
+    <img class="marca" :src="logo" alt="TolkToc" />
     <div class="columna">
       <h1>{{ f.modo === 'crear' ? 'Crea tu cuenta' : f.modo === 'recuperar' ? 'Recupera tu acceso' : 'Hola de nuevo' }}</h1>
       <p class="tenue">Con una cuenta, tus datos quedan en la nube: no se pierden si desinstalas y los ves en otros equipos.</p>
@@ -78,6 +79,6 @@ const textos = { entrar: 'Iniciar sesión', crear: 'Crear cuenta', recuperar: 'E
         <button v-if="f.modo === 'entrar'" type="button" class="btn plano chico" @click="cambiar('recuperar')">Olvidé mi contraseña</button>
       </div>
     </form>
-    <p class="tenue chico">Cartera es independiente y no está afiliada a WhatsApp.</p>
+    <p class="tenue chico">TolkToc es independiente y no está afiliada a WhatsApp.</p>
   </div>
 </template>

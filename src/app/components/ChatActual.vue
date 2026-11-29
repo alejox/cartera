@@ -37,9 +37,9 @@ const debe = computed(() => (cliente.value ? saldo(cliente.value.id) : 0))
     <template v-else>
       <div>
         <h3>{{ s.chat.nombre || 'Contacto sin nombre' }}</h3>
-        <p class="tenue chico">{{ s.chat.telefono ? telefonoBonito(s.chat.telefono) : 'Aún no está en Cartera' }}</p>
+        <p class="tenue chico">{{ s.chat.telefono ? telefonoBonito(s.chat.telefono) : 'Aún no está en TolkToc' }}</p>
       </div>
-      <button class="btn primario chico" @click="abrir('cliente', { nombre: s.chat.nombre, telefono: s.chat.telefono })">Agregar a Cartera</button>
+      <button class="btn primario chico" @click="abrir('cliente', { nombre: s.chat.nombre, telefono: s.chat.telefono })">Agregar a TolkToc</button>
     </template>
   </section>
 </template>

@@ -9,11 +9,11 @@
   --linea-fuerte: #b9c2cb;
   --hover: #f3f5f8;
   --segmento: #e3e7eb;
-  --acento: #2346c8;
-  --acento-boton: #2346c8;
-  --acento-hover: #1c3aa8;
-  --acento-claro: #e4e9fb;
-  --acento-texto: #1b318c;
+  --acento: #1f6fc5;
+  --acento-boton: #1f6fc5;
+  --acento-hover: #195ca6;
+  --acento-claro: #e4effb;
+  --acento-texto: #134f8c;
   --wa: #1f7a4c;
   --wa-hover: #18633d;
   --wa-claro: #eef7f2;
@@ -38,7 +38,7 @@
   :root:not([data-tema='claro']) {
     --fondo: #10161b; --papel: #182128; --hundido: #141b21; --tinta: #e4eaee; --tenue: #9eabb5; --suave: #6f7d88;
     --linea: #29343c; --linea-fuerte: #3b4852; --hover: #1f2a32; --segmento: #0f151a;
-    --acento: #8ea6ff; --acento-boton: #3a5ae0; --acento-hover: #4a69ee; --acento-claro: rgba(110, 140, 255, 0.16); --acento-texto: #c3d0ff;
+    --acento: #7db8f0; --acento-boton: #2a7fd4; --acento-hover: #3a8de0; --acento-claro: rgba(80, 160, 230, 0.16); --acento-texto: #c5e0fa;
     --wa: #1f8a55; --wa-hover: #23a063; --wa-claro: rgba(37, 160, 99, 0.12);
     --dist: #c4a2f5; --dist-claro: rgba(160, 110, 230, 0.2);
     --vencido: #ff8a76; --vencido-claro: rgba(255, 110, 85, 0.14); --pronto: #f2b55e; --pronto-claro: rgba(240, 175, 80, 0.14); --pronto-texto: #f6d29c;
@@ -49,7 +49,7 @@
 :root[data-tema='oscuro'] {
   --fondo: #10161b; --papel: #182128; --hundido: #141b21; --tinta: #e4eaee; --tenue: #9eabb5; --suave: #6f7d88;
   --linea: #29343c; --linea-fuerte: #3b4852; --hover: #1f2a32; --segmento: #0f151a;
-  --acento: #8ea6ff; --acento-boton: #3a5ae0; --acento-hover: #4a69ee; --acento-claro: rgba(110, 140, 255, 0.16); --acento-texto: #c3d0ff;
+  --acento: #7db8f0; --acento-boton: #2a7fd4; --acento-hover: #3a8de0; --acento-claro: rgba(80, 160, 230, 0.16); --acento-texto: #c5e0fa;
   --wa: #1f8a55; --wa-hover: #23a063; --wa-claro: rgba(37, 160, 99, 0.12);
   --dist: #c4a2f5; --dist-claro: rgba(160, 110, 230, 0.2);
   --vencido: #ff8a76; --vencido-claro: rgba(255, 110, 85, 0.14); --pronto: #f2b55e; --pronto-claro: rgba(240, 175, 80, 0.14); --pronto-texto: #f6d29c;
@@ -322,3 +322,6 @@ select { color-scheme: inherit; }
 .titulo-modulo { font-size: 18px; font-weight: 650; }
 .aviso-prueba { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--pronto-claro); color: var(--pronto-texto); border-bottom: 1px solid var(--linea); font-size: 14px; font-weight: 600; }
 .modulo-pronto { padding: 40px 24px; max-width: 560px; margin: 24px auto 0; }
+
+img.marca { height: 30px; width: auto; display: block; }
+.bienvenida img.marca { height: 52px; }

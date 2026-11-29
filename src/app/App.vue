@@ -1,4 +1,5 @@
 <script setup>
+import logo from './assets/logo.svg'
 import { computed, watchEffect, ref } from 'vue'
 import { s, ir } from './store'
 import { porHacer } from './pendientes'
@@ -43,8 +44,8 @@ const pestanas = [
 ]
 const tituloModulo = computed(() => {
   const v = s.vista.n
-  if (v === 'modulo') return (MODULOS_INFO[s.vista.modulo] || {}).titulo || 'Cartera'
-  return { hoy: 'Hoy', clientes: 'Clientes', cliente: 'Cliente', catalogo: 'Catálogo', envios: 'Envíos asistidos', ajustes: 'Ajustes', importar: 'Traer contactos', plantillas: 'Plantillas', herramientas: 'Herramientas' }[v] || 'Cartera'
+  if (v === 'modulo') return (MODULOS_INFO[s.vista.modulo] || {}).titulo || 'TolkToc'
+  return { hoy: 'Hoy', clientes: 'Clientes', cliente: 'Cliente', catalogo: 'Catálogo', envios: 'Envíos asistidos', ajustes: 'Ajustes', importar: 'Traer contactos', plantillas: 'Plantillas', herramientas: 'Herramientas' }[v] || 'TolkToc'
 })
 const actual = computed(() => vistas[s.vista.n] || VistaHoy)
 const grupo = computed(() => ({ cliente: 'clientes', importar: 'clientes' })[s.vista.n] || s.vista.n)
@@ -90,12 +91,12 @@ watchEffect(() => {
           <span v-if="s.vista.n === 'modulo'" class="etiqueta">Próximamente</span>
         </template>
         <template v-else>
-          <span class="marca">Carter<i>a</i></span>
+          <img class="marca" :src="logo" alt="TolkToc" />
           <span class="negocio">{{ s.ajustes.negocio }}</span>
         </template>
         <span class="espacio"></span>
         <span v-if="s.nube && s.usuario" class="sincro" :class="s.sincro" :title="!s.usuario ? 'Guardado en este navegador' : { ok: 'Sincronizado', guardando: 'Sincronizando…', pendiente: 'Sin conexión: se sincroniza al volver' }[s.sincro]"></span>
-        <button v-if="incrustado" class="btn plano chico" aria-label="Cerrar Cartera" title="Cerrar (Esc)" @click="cerrarIncrustado">
+        <button v-if="incrustado" class="btn plano chico" aria-label="Cerrar TolkToc" title="Cerrar (Esc)" @click="cerrarIncrustado">
           <Icono n="cerrar" />
         </button>
       </header>

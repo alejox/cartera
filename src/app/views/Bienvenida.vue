@@ -1,4 +1,5 @@
 <script setup>
+import logo from '../assets/logo.svg'
 import { reactive } from 'vue'
 import { s, guardarAjustes, cargarEjemplo, ir } from '../store'
 import { cargarDemo } from '../demo'
@@ -39,7 +40,7 @@ function demo() {
 
 <template>
   <div class="bienvenida">
-    <span class="marca">Carter<i>a</i></span>
+    <img class="marca" :src="logo" alt="TolkToc" />
     <div class="columna">
       <h1>Tus clientes, ventas y cobros, al lado del chat.</h1>
       <p class="tenue">Cada mañana te dice a quién escribirle: lo que vence, lo que te deben y lo que prometiste.</p>
@@ -69,6 +70,6 @@ function demo() {
       <button v-if="s.nube" type="button" class="btn plano ancho" @click="ir('entrar')">Ya tengo cuenta: traer mis datos</button>
       <button v-else type="button" class="btn plano ancho" @click="demo">Probar con datos de ejemplo</button>
     </form>
-    <p class="tenue chico">Tus datos se guardan en este navegador; si creas una cuenta, también en la nube. Cartera es independiente y no está afiliada a WhatsApp.</p>
+    <p class="tenue chico">Tus datos se guardan en este navegador; si creas una cuenta, también en la nube. TolkToc es independiente y no está afiliada a WhatsApp.</p>
   </div>
 </template>

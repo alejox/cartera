@@ -3,10 +3,8 @@ import { build } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { cpSync, rmSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
-import { createRequire } from 'node:module'
 
-const require = createRequire(import.meta.url)
-const DESTINO = 'dist/cartera-extension'
+const DESTINO = 'dist/tolktoc-extension'
 const comun = { configFile: false, plugins: [vue()], logLevel: 'warn', define: { 'process.env.NODE_ENV': '"production"' } }
 
 // 1. Panel lateral y pestaña
@@ -44,11 +42,7 @@ const manifest = JSON.parse(readFileSync(DESTINO + '/manifest.json', 'utf8'))
 manifest.version = pkg.version
 writeFileSync(DESTINO + '/manifest.json', JSON.stringify(manifest, null, 2))
 
-// Íconos
-const sharp = require(process.env.SHARP_PATH || 'sharp')
-const svg = readFileSync('extension/icons/icono.svg')
-for (const t of [16, 48, 128]) await sharp(svg).resize(t, t).png().toFile(`${DESTINO}/icons/${t}.png`)
 
-rmSync('dist/cartera-extension.zip', { force: true })
-execSync(`cd ${DESTINO} && zip -qr ../cartera-extension.zip . -x 'icons/icono.svg'`)
-console.log('Listo:', DESTINO, 'y dist/cartera-extension.zip')
+rmSync('dist/tolktoc-extension.zip', { force: true })
+execSync(`cd ${DESTINO} && zip -qr ../cartera-extension.zip .`)
+console.log('Listo:', DESTINO, 'y dist/tolktoc-extension.zip')

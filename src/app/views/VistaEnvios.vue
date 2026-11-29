@@ -77,7 +77,7 @@ function reiniciar() {
 <template>
   <section class="columna">
     <h1>Envíos</h1>
-    <p class="tenue">Escríbele a un grupo, uno por uno. Cartera abre cada chat con el mensaje listo y tú pulsas enviar.</p>
+    <p class="tenue">Escríbele a un grupo, uno por uno. TolkToc abre cada chat con el mensaje listo y tú pulsas enviar.</p>
   </section>
 
   <section class="columna">

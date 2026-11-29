@@ -189,5 +189,5 @@ function reiniciar() {
     </div>
   </section>
 
-  <p class="tenue chico">Cartera {{ VERSION }}. Herramienta independiente, no afiliada ni respaldada por WhatsApp o Meta.</p>
+  <p class="tenue chico">TolkToc {{ VERSION }}. Herramienta independiente, no afiliada ni respaldada por WhatsApp o Meta.</p>
 </template>

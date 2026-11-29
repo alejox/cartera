@@ -4,6 +4,7 @@ import { e, avisar, abrirPanel } from './estado'
 import { panel, cerrarPanel } from './panel'
 import { MODULOS, TODOS } from './comandos'
 import { pedirPagina } from './pagina'
+import icono from './icono.svg?raw'
 import { t, idioma, IDIOMAS, cambiarIdioma } from '../shared/i18n'
 import { pedir } from '../shared/licencia'
 import { SOPORTE } from '../shared/config'
@@ -228,8 +229,8 @@ const bannerPrueba = computed(() => e.licencia.estado === 'prueba' && e.licencia
 </script>
 
 <template>
-  <div class="barra" role="toolbar" aria-label="Cartera">
-    <button class="logo" :class="{ activa: panel.abierto }" :title="t('abrirPanel')" @click="panel.abierto ? cerrarPanel() : abrirPanel({ tipo: 'ir', vista: 'hoy' })">C</button>
+  <div class="barra" role="toolbar" aria-label="TolkToc">
+    <button class="logo" :class="{ activa: panel.abierto }" :title="t('abrirPanel')" @click="panel.abierto ? cerrarPanel() : abrirPanel({ tipo: 'ir', vista: 'hoy' })" v-html="icono"></button>
     <div class="menu">
       <button class="selector" :aria-expanded="selector" :title="t('tabs.modo')" @click="selector = !selector; e.perfil = false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="modo === 'etiquetas' ? 'M3 12V4h8l10 10-8 8L3 12Zm5-4h.01' : modo === 'ninguno' ? 'M4 4l16 16M4 6h16M7 12h10M10 18h4' : 'M4 6h16M7 12h10M10 18h4'" /></svg>

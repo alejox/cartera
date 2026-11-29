@@ -1,4 +1,4 @@
-// Panel de Cartera acoplado dentro de WhatsApp Web: ocupa el área del chat
+// Panel de TolkToc acoplado dentro de WhatsApp Web: ocupa el área del chat
 // (a la derecha de la lista) como un módulo, sin abrir el panel lateral de Chrome.
 import { reactive } from 'vue'
 
@@ -25,7 +25,7 @@ function crear() {
   marco.id = 'cartera-panel'
   marco.src = chrome.runtime.getURL('app/index.html?incrustado=1')
   marco.setAttribute('allow', 'clipboard-write')
-  marco.title = 'Cartera'
+  marco.title = 'TolkToc'
   Object.assign(marco.style, {
     position: 'fixed',
     right: '0',

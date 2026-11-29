@@ -1,4 +1,4 @@
-/* UI de Cartera dentro de WhatsApp Web (Shadow DOM). Sigue los colores de WhatsApp. */
+/* UI de TolkToc dentro de WhatsApp Web (Shadow DOM). Sigue los colores de WhatsApp. */
 :host {
   all: initial;
   --fondo: #ffffff;
@@ -8,6 +8,8 @@
   --tenue: #54656f;
   --linea: #e9edef;
   --verde: #00a884;
+  --marca: #1f6fc5;
+  --marca-texto: #1f6fc5;
   --verde-texto: #008069;
   --alerta: #d97706;
   --error: #ea0038;
@@ -23,6 +25,8 @@
   --tenue: #8696a0;
   --linea: #2a3942;
   --verde-texto: #00a884;
+  --marca: #2a7fd4;
+  --marca-texto: #7db8f0;
   --alerta: #f0b45a;
   --error: #f15c6d;
   --sombra: 0 2px 5px rgba(0, 0, 0, 0.5), 0 2px 14px rgba(0, 0, 0, 0.4);
@@ -45,7 +49,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .filtro { flex: none; display: flex; align-items: center; gap: 6px; border: 1px solid var(--linea); background: transparent; color: var(--tenue); border-radius: 999px; padding: 3px 4px 3px 12px; font-size: 13px; white-space: nowrap; }
 .filtro .n { background: var(--fondo); color: var(--texto); border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 600; min-width: 22px; text-align: center; }
 .filtro:hover { color: var(--texto); }
-.filtro.activo { background: var(--verde); border-color: var(--verde); color: #fff; }
+.filtro.activo { background: var(--marca); border-color: var(--marca); color: #fff; }
 .filtro.activo .n { background: rgba(255,255,255,0.25); color: #fff; }
 .pastilla { border: 1px solid var(--linea); background: var(--fondo); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; white-space: nowrap; }
 .pastilla.prueba { border-color: var(--verde); color: var(--verde-texto); }
@@ -65,7 +69,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .boton-menu:hover, .buscar:hover, .boton-menu.abierto { background: var(--fondo); color: var(--texto); }
 .buscar { border: 1px solid var(--linea); background: var(--fondo); margin: 0 4px; }
 kbd { white-space: nowrap; font: inherit; font-size: 11.5px; color: var(--tenue); }
-.avatar { width: 30px; justify-content: center; padding: 0; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 700; }
+.avatar { width: 30px; justify-content: center; padding: 0; border-radius: 50%; background: var(--marca); color: #fff; font-weight: 700; }
 @media (max-width: 1500px) { .rotulo { display: none; } }
 @media (max-width: 1180px) { .banner { display: none; } }
 .pastilla { margin-right: 4px; }
@@ -123,14 +127,16 @@ kbd { white-space: nowrap; font: inherit; font-size: 11.5px; color: var(--tenue)
 footer { display: flex; justify-content: flex-end; gap: 8px; }
 .btn { border: 1px solid var(--linea); background: transparent; border-radius: 20px; padding: 7px 18px; font-weight: 500; }
 .btn.chico { padding: 4px 12px; font-size: 13px; }
-.btn.primario { background: var(--verde); border-color: var(--verde); color: #fff; }
+.btn.primario { background: var(--marca); border-color: var(--marca); color: #fff; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .aviso { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483002; background: var(--flotante); color: var(--texto); box-shadow: var(--sombra); border-radius: 8px; padding: 10px 16px; font-size: 14px; }
 
 /* ---------- Diseño tipo Whato ---------- */
 .barra { gap: 6px; padding: 0 8px; }
-.logo { width: 30px; height: 30px; flex: none; border: 0; border-radius: 7px; background: var(--verde); color: #fff; font-weight: 800; font-size: 16px; }
-.logo.activa { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--verde); }
+.logo { width: 34px; height: 34px; flex: none; border: 0; border-radius: 8px; background: transparent; padding: 2px; display: grid; place-items: center; }
+.logo svg { width: 30px; height: 30px; stroke: none; }
+.logo:hover { background: var(--fondo); }
+.logo.activa { background: var(--fondo); box-shadow: inset 0 0 0 2px var(--marca); }
 .selector { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 8px; border: 1px solid var(--linea); border-radius: 999px; background: var(--fondo); color: var(--tenue); }
 .selector .flecha { width: 14px; height: 14px; }
 .filtros { flex: 1 1 auto; }
@@ -139,7 +145,7 @@ footer { display: flex; justify-content: flex-end; gap: 8px; }
 .modulos { display: flex; align-items: center; gap: 2px; flex: none; }
 .icono { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--tenue); }
 .icono:hover { background: var(--fondo); color: var(--texto); }
-.icono.activo { color: var(--verde-texto); box-shadow: inset 0 0 0 2px var(--verde); background: var(--fondo); }
+.icono.activo { color: var(--marca-texto); box-shadow: inset 0 0 0 2px var(--marca); background: var(--fondo); }
 .icono svg { width: 19px; height: 19px; }
 .espacio { flex: 0 0 4px; }
 @media (max-width: 1350px) { .modulos .icono { width: 28px; } .modulos .icono svg { width: 17px; height: 17px; } }

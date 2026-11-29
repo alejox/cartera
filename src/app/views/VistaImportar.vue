@@ -201,7 +201,7 @@ function importarCSV() {
         <p v-if="resumen.sinNumero" class="tenue chico">{{ resumen.sinNumero }} no se agregan porque WhatsApp no muestra su número.</p>
       </div>
       <div class="fila envuelve">
-        <button class="btn primario" :disabled="!conNumero.length" @click="agregar">Agregar a Cartera</button>
+        <button class="btn primario" :disabled="!conNumero.length" @click="agregar">Agregar a TolkToc</button>
         <button class="btn" :disabled="!seleccion.length" @click="descargarLeidos"><Icono n="exportar" />Descargar CSV</button>
       </div>
     </template>
@@ -239,5 +239,5 @@ function importarCSV() {
       <button class="btn primario" :disabled="csv.col.telefono < 0" @click="importarCSV">Agregar {{ csv.filas.length }} contactos</button>
     </template>
   </section>
-  <p v-if="!enExtension" class="tenue chico">Para leer tus etiquetas de WhatsApp, abre Cartera desde la extensión de Chrome al lado de WhatsApp Web.</p>
+  <p v-if="!enExtension" class="tenue chico">Para leer tus etiquetas de WhatsApp, abre TolkToc desde la extensión de Chrome al lado de WhatsApp Web.</p>
 </template>

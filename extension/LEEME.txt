@@ -1,9 +1,9 @@
-CARTERA 0.5
+TOLKTOC 0.6
 
 Instalar o actualizar en Chrome
 1. Descomprime este .zip encima de la carpeta de la versión anterior (reemplaza los archivos).
-2. En chrome://extensions pulsa recargar en Cartera (o "Cargar descomprimida" si es la primera vez).
+2. En chrome://extensions pulsa recargar en TolkToc (o "Cargar descomprimida" si es la primera vez).
 3. Recarga la pestaña de WhatsApp Web.
 
-Arriba de WhatsApp Web aparece la barra de Cartera: menús, búsqueda (Ctrl+K) y tu perfil.
-El botón "Cartera" de la barra (o el ícono de la extensión) abre el panel dentro de WhatsApp Web, en el lugar del chat.
+Arriba de WhatsApp Web aparece la barra de TolkToc: menús, búsqueda (Ctrl+K) y tu perfil.
+El botón "TolkToc" de la barra (o el ícono de la extensión) abre el panel dentro de WhatsApp Web, en el lugar del chat.
