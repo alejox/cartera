@@ -44,5 +44,5 @@ writeFileSync(DESTINO + '/manifest.json', JSON.stringify(manifest, null, 2))
 
 
 rmSync('dist/tolktoc-extension.zip', { force: true })
-execSync(`cd ${DESTINO} && zip -qr ../cartera-extension.zip .`)
+execSync(`cd ${DESTINO} && zip -qr ../tolktoc-extension.zip .`)
 console.log('Listo:', DESTINO, 'y dist/tolktoc-extension.zip')
